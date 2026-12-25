@@ -4,7 +4,7 @@
 
 # Cách tải về:
 
-Các bạn vào trang github, link như sau:
+Các bạn vào trang github, link như sau: https://giaminhphan493-coder.github.io/bo-dam/
 Sau đó các bạn vào như Safari, Chrome,..
 
 - Đối với Safari: bấm "Thêm vào màn hình chính"
