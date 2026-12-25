@@ -108,14 +108,90 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const MAX = 8, TOT = 60000, MENU = ['PHÒNG', 'ÂM LƯỢNG', 'KẺNG BÁO', 'TRẠNG THÁI'];
+const MAX = 8, TOT = 60000, MENU = ['PHÒNG', 'ÂM LƯỢNG', 'KẺNG BÁO', 'TRẠNG THÁI', 'NGÔN NGỮ'];
 const TONE = {
   start: [[1200, 110]], roger: [[1800, 70], [0, 20], [1300, 90]], busy: [[450, 140], [0, 80], [450, 140]],
   power: [[700, 80], [0, 40], [1000, 120]], deny: [[300, 220]],
   sos: [[900, 250], [1500, 250], [900, 250], [1500, 250], [900, 250], [1500, 250]]
 };
 const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); return v; } catch (e) { return null; } };
-const S = {
+const LANGS = ['vi', 'en', 'ru', 'zh'];
+const LANG_NAME = {vi: 'Tiếng Việt', en: 'English', ru: 'Русский', zh: '中文'};
+let LANG = LS('bd.lang') || 'vi';
+const I18N = {
+  'PHÒNG': ['ROOM', 'КАНАЛ', '房间'],
+  'ÂM LƯỢNG': ['VOLUME', 'ГРОМКОСТЬ', '音量'],
+  'KẺNG BÁO': ['BEEP', 'СИГНАЛ', '提示音'],
+  'TRẠNG THÁI': ['STATUS', 'СТАТУС', '状态'],
+  'NGÔN NGỮ': ['LANGUAGE', 'ЯЗЫК', '语言'],
+  'CÀI ĐẶT': ['SETTINGS', 'НАСТРОЙКИ', '设置'],
+  'BẬT': ['ON', 'ВКЛ', '开'],
+  'TẮT': ['OFF', 'ВЫКЛ', '关'],
+  'máy': ['dev.', 'устр.', '台'],
+  'KHỞI ĐỘNG…': ['STARTING…', 'ЗАПУСК…', '启动中…'],
+  'Vui lòng chờ': ['Please wait', 'Подождите', '请稍候'],
+  'KHÔNG CÓ MẠNG': ['NO NETWORK', 'НЕТ СЕТИ', '无网络'],
+  'Cần internet để tìm máy': ['Internet needed to find devices', 'Нужен интернет для поиска', '需要网络才能查找设备'],
+  'CHẠM ĐỂ BẬT LOA': ['TAP TO ENABLE SOUND', 'НАЖМИТЕ, ЧТОБЫ ВКЛЮЧИТЬ ЗВУК', '点击开启声音'],
+  'Chạm màn hình để nghe': ['Tap the screen to listen', 'Коснитесь экрана, чтобы слушать', '点击屏幕即可收听'],
+  'ĐANG NÓI': ['TALKING', 'ГОВОРИТЕ', '发话中'],
+  'Nhả nút để nghe': ['Release to listen', 'Отпустите, чтобы слушать', '松开即可接收'],
+  'ĐANG NHẬN': ['RECEIVING', 'ПРИЁМ', '接收中'],
+  'Có người': ['Someone', 'Кто-то', '有人'],
+  'đang nói': ['is talking', 'говорит', '正在说话'],
+  'ĐANG TÌM…': ['SEARCHING…', 'ПОИСК…', '搜索中…'],
+  'Chưa thấy máy cùng phòng': ['No device in this room yet', 'В комнате пока нет устройств', '本房间暂无设备'],
+  'SẴN SÀNG': ['READY', 'ГОТОВО', '就绪'],
+  'Nhấn giữ để nói': ['Hold to talk', 'Удерживайте, чтобы говорить', '按住说话'],
+  'Xoay núm · CÀI ĐẶT để tiếp': ['Turn knob · SETTINGS for next', 'Ручка · НАСТРОЙКИ, дальше', '旋钮调节 · 设置键下一项'],
+  'PHÒNG ĐẦY': ['ROOM FULL', 'КОМНАТА ПОЛНА', '房间已满'],
+  'Tối đa 8 máy mỗi phòng': ['Up to 8 devices per room', 'До 8 устройств в комнате', '每个房间最多8台'],
+  'MẤT MẠNG': ['NETWORK LOST', 'СЕТЬ ПОТЕРЯНА', '网络断开'],
+  'Đang thử lại…': ['Retrying…', 'Повтор…', '重试中…'],
+  'CHƯA CÓ MÁY': ['NO DEVICE', 'НЕТ УСТРОЙСТВ', '无设备'],
+  'KHÔNG CÓ MICRO': ['NO MICROPHONE', 'НЕТ МИКРОФОНА', '无麦克风'],
+  'Cho phép micro rồi thử lại': ['Allow the microphone and retry', 'Разрешите микрофон и повторите', '请允许麦克风后重试'],
+  'KÊNH BẬN': ['CHANNEL BUSY', 'КАНАЛ ЗАНЯТ', '信道占用'],
+  'Chờ người kia nói xong': ['Wait until they finish', 'Дождитесь окончания', '等对方说完'],
+  'Một máy khác đang nói': ['Another device is talking', 'Другое устройство говорит', '其他设备正在说话'],
+  'HẾT GIỜ NÓI': ['TIME OUT', 'ВРЕМЯ ВЫШЛО', '超时'],
+  'Nhấn lại để nói tiếp': ['Press again to continue', 'Нажмите снова, чтобы продолжить', '再次按下继续'],
+  'KHẨN CẤP!': ['EMERGENCY!', 'ТРЕВОГА!', '紧急!'],
+  'Có máy': ['Device', 'Устройство', '设备'],
+  'gọi khẩn': ['calls for help', 'вызывает помощь', '紧急呼叫'],
+  'ĐÃ GỬI KHẨN CẤP': ['EMERGENCY SENT', 'ТРЕВОГА ОТПРАВЛЕНА', '已发送紧急信号'],
+  'Các máy trong phòng đã được báo': ['All devices in the room were alerted', 'Все устройства в комнате оповещены', '房间内所有设备已收到通知'],
+  'Không có máy nào trong phòng': ['No devices in this room', 'В комнате нет устройств', '房间内没有设备'],
+  'ĐÃ LƯU': ['SAVED', 'СОХРАНЕНО', '已保存'],
+  'DÒ PHÒNG': ['TUNE', 'ПОИСК', '调频'],
+  'Thả núm để vào phòng': ['Release the knob to join', 'Отпустите ручку для входа', '松开旋钮加入房间'],
+  'CHƯA BẬT NGUỒN': ['POWER IS OFF', 'ПИТАНИЕ ВЫКЛ', '未开机'],
+  'Bấm NGUỒN trước': ['Press POWER first', 'Сначала включите питание', '请先开机'],
+  'THỬ LOA': ['TEST', 'ТЕСТ', '测试'],
+  'THỬ LOA XONG': ['TEST DONE', 'ТЕСТ ГОТОВ', '测试完成'],
+  'Nghe tiếng bíp và giọng nói': ['Listen for the beep and voice', 'Слушайте сигнал и голос', '听提示音和语音'],
+  'Không nghe thì tăng âm lượng': ['If you hear nothing, raise the volume', 'Не слышно, увеличьте громкость', '听不到请调高音量'],
+  'CHƯA NỐI': ['NOT LINKED', 'НЕТ СВЯЗИ', '未连接'],
+  'Chưa có máy nào trong phòng': ['No devices in this room', 'В комнате нет устройств', '房间内没有设备'],
+  'TRUNG GIAN': ['RELAY', 'РЕТРАНСЛЯТОР', '中继'],
+  'Qua máy trung gian (TURN)': ['Via relay server (TURN)', 'Через ретранслятор (TURN)', '经中继服务器（TURN）'],
+  'TRỰC TIẾP': ['DIRECT', 'НАПРЯМУЮ', '直连'],
+  'Nối trực tiếp, ít trễ': ['Direct link, low delay', 'Прямое соединение, без задержки', '直连，延迟低'],
+  'ĐANG ĐO…': ['MEASURING…', 'ПРОВЕРКА…', '检测中…'],
+  'Vui lòng chờ vài giây': ['Please wait a few seconds', 'Подождите несколько секунд', '请稍等几秒'],
+  'Cài bộ đàm vào máy': ['Install the walkie-talkie', 'Установить рацию', '安装对讲机'],
+  'iPhone: bấm Chia sẻ ⬆\nrồi chọn "Thêm vào Màn hình chính"': ['iPhone: tap Share ⬆\nthen "Add to Home Screen"', 'iPhone: «Поделиться» ⬆\nзатем «На экран «Домой»»', 'iPhone：点“分享” ⬆\n然后选“添加到主屏幕”'],
+  'BỘ ĐÀM': ['WALKIE-TALKIE', 'РАЦИЯ', '对讲机'],
+  'NHẤN GIỮ': ['HOLD', 'ДЕРЖИТЕ', '按住'],
+  'ĐỂ NÓI': ['TO TALK', 'ДЛЯ ГОВОРА', '说话'],
+  'NGUỒN': ['POWER', 'ПИТАНИЕ', '电源'],
+};
+function tr(s) {
+  const t = I18N[s];
+  if (!t || LANG === 'vi') return s;
+  return t[LANGS.indexOf(LANG) - 1] || s;
+}
+const S = {ra: new Map(), rxBars: 0,
   on: true, boot: false, menu: 0, k: 1, noNet: false,
   room: +(LS('bd.room') || 123), lvl: +(LS('bd.lvl') || 7), beep: LS('bd.beep') !== '0',
   name: 'Máy ' + (100 + Math.floor(Math.random() * 900)),
@@ -136,6 +212,36 @@ const ICE = [
 ];
 S.net = new Map();   // id máy -> 'direct' (nối thẳng) hoặc 'relay' (qua TURN)
 
+const STATIC_SEL = '.brand,#kPw span,#kSet span,#kTest span,.ptt b,.ptt small';
+const TEST_TXT = {vi: 'Thử loa. Một, hai, ba.', en: 'Speaker test. One, two, three.', ru: 'Проверка динамика. Раз, два, три.', zh: '测试扬声器。一，二，三。'};
+const TTS = {vi: 'vi-VN', en: 'en-US', ru: 'ru-RU', zh: 'zh-CN'};
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll(STATIC_SEL).forEach(el => {
+    if (!el.dataset.vi) el.dataset.vi = el.textContent;
+    el.textContent = tr(el.dataset.vi);
+  });
+}
+function dropRemote(id) {
+  const r = S.ra.get(id);
+  if (!r) return;
+  try { r.src.disconnect(); r.an.disconnect(); } catch (e) {}
+  r.el.pause(); r.el.srcObject = null; r.el.remove();
+  S.ra.delete(id);
+}
+function meterTick() {
+  let lv = 0;
+  S.ra.forEach(r => {
+    const d = new Float32Array(r.an.fftSize);
+    r.an.getFloatTimeDomainData(d);
+    let q = 0;
+    for (const v of d) q += v * v;
+    lv = Math.max(lv, Math.sqrt(q / d.length));
+  });
+  const n = lv > 0.2 ? 5 : lv > 0.12 ? 4 : lv > 0.07 ? 3 : lv > 0.03 ? 2 : lv > 0.01 ? 1 : 0;
+  if (n !== S.rxBars) { S.rxBars = n; show(); }
+}
+
 // ---------- Âm thanh ----------
 function beep(seq, force) {
   if (!S.ac || !vol() || (!force && !S.beep)) return;
@@ -143,14 +249,14 @@ function beep(seq, force) {
   for (const [f, ms] of seq) {
     if (f) {
       const o = S.ac.createOscillator(), g = S.ac.createGain();
-      o.frequency.value = f; g.gain.value = 0.3 * vol();
-      o.connect(g); g.connect(S.ac.destination);
+      o.frequency.value = f; g.gain.value = 0.3;
+      o.connect(g); g.connect(S.gOut);
       o.start(t); o.stop(t + ms / 1000);
     }
     t += ms / 1000;
   }
 }
-function applyVol() { S.audio.forEach(a => { a.volume = vol(); }); }
+function applyVol() { if (S.gOut) S.gOut.gain.value = vol(); }
 function outStream() {
   return S.mic ? new MediaStream([S.mic]) : S.ac.createMediaStreamDestination().stream;   // không có micro vẫn nghe được
 }
@@ -158,6 +264,10 @@ function startAll() {
   if (S.started) return;
   S.started = true;
   S.ac = new (window.AudioContext || window.webkitAudioContext)();
+  S.gOut = S.ac.createGain();
+  S.gOut.gain.value = vol();
+  S.gOut.connect(S.ac.destination);
+  setInterval(meterTick, 200);
   S.micP = navigator.mediaDevices && navigator.mediaDevices.getUserMedia
     ? navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}})
         .then(st => { S.mic = st.getAudioTracks()[0]; S.mic.enabled = false; })
@@ -174,7 +284,7 @@ function teardown() {
   S.peer = null; S.slot = -1;
   S.links.forEach(c => c.close()); S.links.clear(); S.names.clear(); S.pend.clear();
   S.media.forEach(c => c.close()); S.media.clear(); S.cpend.clear();
-  S.audio.forEach(a => { a.pause(); a.srcObject = null; }); S.audio.clear();
+  [...S.ra.keys()].forEach(dropRemote);
   S.floor = null; S.tx = false; S.press = false;
   if (S.mic) S.mic.enabled = false;
   $('ptt').classList.remove('on');
@@ -242,19 +352,23 @@ function bindCall(call) {
   });
   const drop = () => {
     if (S.media.get(call.peer) !== call) return;
-    S.media.delete(call.peer);
-    const a = S.audio.get(call.peer);
-    if (a) { a.pause(); a.srcObject = null; S.audio.delete(call.peer); }
-    show();
+    S.media.delete(call.peer); dropRemote(call.peer); show();
   };
   call.on('close', drop);
   call.on('error', drop);
 }
 function playRemote(id, st) {
-  let a = S.audio.get(id);
-  if (!a) { a = new Audio(); a.autoplay = true; a.setAttribute('playsinline', ''); S.audio.set(id, a); }
-  a.srcObject = st; a.volume = vol();
-  a.play().catch(() => {});
+  dropRemote(id);
+  try {
+    const el = document.createElement('audio');
+    el.muted = true; el.autoplay = true; el.setAttribute('playsinline', ''); el.style.display = 'none';
+    el.srcObject = st; document.body.appendChild(el);
+    const src = S.ac.createMediaStreamSource(st), an = S.ac.createAnalyser();
+    an.fftSize = 512;
+    src.connect(S.gOut); src.connect(an);
+    S.ra.set(id, {el, src, an});
+    el.play().catch(() => {});
+  } catch (e) {}
 }
 function attach(c) {
   c.on('open', () => {
@@ -282,7 +396,7 @@ function onData(c, d) {
       S.floor = c.peer; beep(TONE.start);
     } else if (S.floor === c.peer) { S.floor = null; beep(TONE.roger); }
   }
-  else if (d.t === 'sos') flash('KHẨN CẤP!', (S.names.get(c.peer) || 'Có máy') + ' gọi khẩn', 'sos', 4000);
+  else if (d.t === 'sos') flash('KHẨN CẤP!', (S.names.get(c.peer) || tr('Có máy')) + ' ' + tr('gọi khẩn'), 'sos', 4000);
   show();
 }
 function stopTx() { S.tx = false; if (S.mic) S.mic.enabled = false; flash('KÊNH BẬN', 'Một máy khác đang nói', 'busy', 2000); }
@@ -353,7 +467,7 @@ function power() {
 }
 function menuKey() {
   if (!S.on || S.boot) return;
-  S.menu = S.menu >= 4 ? 0 : S.menu + 1;
+  S.menu = S.menu >= MENU.length ? 0 : S.menu + 1;
   if (!S.menu) flash('ĐÃ LƯU', '', null, 1200);
   show();
 }
@@ -361,7 +475,7 @@ function tune(d) {
   if (!S.on || S.boot) return;
   if (S.menu) return adjust(d);
   S.dial = clamp(S.dial + d, 1, 999);
-  flash('DÒ ' + S.dial, 'Thả núm để vào phòng', null, 900);
+  flash(tr('DÒ PHÒNG') + ' ' + S.dial, 'Thả núm để vào phòng', null, 900);
   clearTimeout(S.dt);
   S.dt = setTimeout(() => setRoom(S.dial), 900);
 }
@@ -373,6 +487,9 @@ function adjust(d) {
     S.lvl = clamp(S.lvl + d, 0, 10); LS('bd.lvl', S.lvl); applyVol(); beep([[900, 60]]);
   } else if (S.menu === 3) {
     S.beep = !S.beep; LS('bd.beep', S.beep ? '1' : '0');
+  } else if (S.menu === 5) {
+    LANG = LANGS[(LANGS.indexOf(LANG) + d + LANGS.length) % LANGS.length];
+    LS('bd.lang', LANG); applyStatic();
   }
   show();
 }
@@ -382,7 +499,7 @@ function setRoom(r) {
   if (S.on) startRoom(); else show();
 }
 function flash(big, sub, tone, ms = 1800) {
-  S.fb = big; S.fs = sub;
+  S.fb = tr(big); S.fs = tr(sub);
   clearTimeout(S.ft);
   S.ft = setTimeout(() => { S.fb = ''; S.fs = ''; show(); }, ms);
   if (tone) beep(TONE[tone], true);
@@ -392,22 +509,27 @@ function show() {
   $('lcd').classList.toggle('off', !S.on);
   $('led').classList.toggle('on', S.on);
   $('ptt').classList.toggle('on', S.press);
-  let t1 = 'PHÒNG: ' + S.room, t2 = S.links.size + ' máy', big = '', sub = '';
+  let t1 = tr('PHÒNG') + ': ' + S.room, t2 = S.links.size + ' ' + tr('máy'), big = '', sub = '';
   if (S.menu) {
-    t1 = 'CÀI ĐẶT · ' + MENU[S.menu - 1]; t2 = S.menu + '/4';
-    if (S.menu === 4) [big, sub] = netLabel();
+    t1 = tr('CÀI ĐẶT') + ' · ' + tr(MENU[S.menu - 1]); t2 = S.menu + '/' + MENU.length;
+    if (S.menu === 4) [big, sub] = netLabel().map(tr);
+    else if (S.menu === 5) { big = LANG_NAME[LANG]; sub = tr('Xoay núm · CÀI ĐẶT để tiếp'); }
     else {
-      big = S.menu === 1 ? String(S.room) : S.menu === 2 ? S.lvl + '/10' : (S.beep ? 'BẬT' : 'TẮT');
-      sub = 'Xoay núm · CÀI ĐẶT để tiếp';
+      big = S.menu === 1 ? String(S.room) : S.menu === 2 ? S.lvl + '/10' : (S.beep ? tr('BẬT') : tr('TẮT'));
+      sub = tr('Xoay núm · CÀI ĐẶT để tiếp');
     }
   } else if (S.on) {
-    if (S.boot) { big = 'KHỞI ĐỘNG…'; sub = 'Vui lòng chờ'; }
+    if (S.boot) { big = tr('KHỞI ĐỘNG…'); sub = tr('Vui lòng chờ'); }
     else if (S.fb) { big = S.fb; sub = S.fs; }
-    else if (S.noNet || typeof Peer === 'undefined') { big = 'KHÔNG CÓ MẠNG'; sub = 'Cần internet để tìm máy'; }
-    else if (S.tx) { big = 'ĐANG NÓI'; sub = 'Nhả nút để nghe'; }
-    else if (S.floor) { big = 'ĐANG NHẬN'; sub = (S.names.get(S.floor) || 'Có người') + ' đang nói'; }
-    else if (!S.links.size) { big = 'ĐANG TÌM…'; sub = 'Chưa thấy máy cùng phòng'; }
-    else { big = 'SẴN SÀNG'; sub = 'Nhấn giữ để nói'; }
+    else if (S.noNet || typeof Peer === 'undefined') { big = tr('KHÔNG CÓ MẠNG'); sub = tr('Cần internet để tìm máy'); }
+    else if (S.ac && S.ac.state !== 'running' && S.links.size) { big = tr('CHẠM ĐỂ BẬT LOA'); sub = tr('Chạm màn hình để nghe'); }
+    else if (S.tx) { big = tr('ĐANG NÓI'); sub = tr('Nhả nút để nghe'); }
+    else if (S.floor) {
+      big = tr('ĐANG NHẬN');
+      sub = (S.names.get(S.floor) || tr('Có người')) + ' ' + tr('đang nói') + '  [' + '='.repeat(S.rxBars) + ' '.repeat(5 - S.rxBars) + ']';
+    }
+    else if (!S.links.size) { big = tr('ĐANG TÌM…'); sub = tr('Chưa thấy máy cùng phòng'); }
+    else { big = tr('SẴN SÀNG'); sub = tr('Nhấn giữ để nói'); }
   }
   $('rTop').textContent = t1; $('cnt').textContent = t2;
   $('big').textContent = big; $('big').style.fontSize = big.length > 12 ? '30px' : '';
@@ -416,11 +538,12 @@ function show() {
 function testSpeaker() {
   startAll();
   if (!S.on || S.boot || S.menu) return;
+  if (S.ac && S.ac.state !== 'running') S.ac.resume();
   beep([[500, 200], [0, 120], [800, 200], [0, 120], [1200, 300]], true);
   flash('THỬ LOA', 'Nghe tiếng bíp và giọng nói', null, 2600);
   if ('speechSynthesis' in window) {
-    const u = new SpeechSynthesisUtterance('Thử loa. Một, hai, ba.');
-    u.lang = 'vi-VN'; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    const u = new SpeechSynthesisUtterance(TEST_TXT[LANG]);
+    u.lang = TTS[LANG]; speechSynthesis.cancel(); speechSynthesis.speak(u);
   }
   setTimeout(() => flash('THỬ LOA XONG', 'Không nghe thì tăng âm lượng', null, 2200), 2700);
 }
@@ -454,8 +577,8 @@ knob.addEventListener('pointercancel', endKnob);
 // ---------- Sự kiện ----------
 addEventListener('pointerdown', () => {
   startAll();
-  if (S.ac && S.ac.state === 'suspended') S.ac.resume();
-  S.audio.forEach(a => a.play().catch(() => {}));
+  if (S.ac && S.ac.state !== 'running') S.ac.resume();
+  S.ra.forEach(r => r.el.play().catch(() => {}));
 }, true);
 $('ptt').addEventListener('pointerdown', pttDown);
 $('ptt').addEventListener('contextmenu', e => e.preventDefault());
@@ -509,11 +632,12 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 // Cài thành ứng dụng: Android và PC dùng nút cài của trình duyệt; iPhone làm bằng tay
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let deferredPrompt = null;
-const showInstall = text => { if (!standalone) { $('install').textContent = text; $('install').classList.add('show'); } };
+const showInstall = text => { if (!standalone) { $('install').textContent = tr(text); $('install').classList.add('show'); } };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; showInstall('Cài bộ đàm vào máy'); });
 if (/iPhone|iPad|iPod/.test(navigator.userAgent)) showInstall('iPhone: bấm Chia sẻ ⬆\nrồi chọn "Thêm vào Màn hình chính"');
 $('install').onclick = () => { if (deferredPrompt) deferredPrompt.prompt(); deferredPrompt = null; $('install').classList.remove('show'); };
 addEventListener('appinstalled', () => $('install').classList.remove('show'));
+applyStatic();
 fit();
 show();
 </script>

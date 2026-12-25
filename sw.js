@@ -1,5 +1,5 @@
 // sw.js: cho phép cài bộ đàm thành ứng dụng và mở lại giao diện khi mất mạng
-const CACHE = 'bodam-v4';
+const CACHE = 'bodam-v5';
 const BASE = self.registration.scope;   // ví dụ https://ten.github.io/bo-dam/
 const SHELL = ['', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
