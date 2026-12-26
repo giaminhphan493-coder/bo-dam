@@ -23,7 +23,7 @@ body{background:radial-gradient(ellipse at 50% 38%,#a9a9a9,#8e8e8e 58%,#737373);
 #art{position:absolute;left:0;top:0;width:720px;height:1560px;transform-origin:0 0;visibility:hidden}
 .a{position:absolute;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.brand{left:168px;top:510px;font:700 21px/28px BDSans,sans-serif;letter-spacing:5.2px;color:#f4f4f4}
+.brand{left:168px;top:510px;font:700 21px/28px BDSans,sans-serif;letter-spacing:5.2px;color:#f4f4f4;text-decoration:none}
 .led{left:530px;top:517px;width:16px;height:16px;border-radius:50%;background:#5b3a12;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
 .led.on{background:radial-gradient(circle at 40% 35%,#fff2c2 0,#ffc233 30%,#ff8a0a 62%,#e25200 100%);box-shadow:0 0 12px 3px rgba(255,150,20,.8)}
 .lcd{left:169px;top:802px;width:382px;height:156px;border-radius:10px;color:#0f1d07;background:radial-gradient(ellipse at 50% 36%,#eaff9f 0,#cdf56e 46%,#a8e04a 82%,#94d43a 100%);box-shadow:inset 0 0 18px rgba(60,100,0,.35),inset 0 1px 0 rgba(255,255,255,.55)}
@@ -47,6 +47,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #knob{left:448px;top:326px;width:160px;height:146px;cursor:grab;touch-action:none}
 #install{left:80px;top:10px;width:560px;height:72px;border-radius:24px;background:#1f1f1f;color:#ffd24a;font:700 20px/28px BDSans,sans-serif;text-align:center;white-space:pre-line;padding-top:4px;box-shadow:0 2px 6px rgba(0,0,0,.4);display:none}
 #install.show{display:block}
+.led.ok{background:#34c759;box-shadow:0 0 10px #34c759}
+.led.tx{background:#ff3b30;box-shadow:0 0 12px #ff3b30}
+.wifi{left:456px;top:519px;font:700 15px/18px BDSans,sans-serif;letter-spacing:2px;color:#e8e8e8}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -91,8 +95,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <ellipse cx="528" cy="366" rx="65" ry="22" fill="url(#gFace)" stroke="#5b5b5b" stroke-width="1.2"/>
 <g transform="translate(528 366) scale(1 .38)"><rect id="kptr" x="-2.8" y="-30" width="5.6" height="56" rx="2.8" fill="#ffffff"/></g>
 </svg>
-<div class="a brand">BỘ ĐÀM</div>
+<a class="a brand" href="gioi-thieu.html" target="_blank" rel="noopener">BỘ ĐÀM</a>
 <div class="a led on" id="led"></div>
+<div class="a wifi">WIFI</div>
 <div class="a lcd" id="lcd"><div class="r1"><span id="rTop"></span><span id="cnt"></span></div><div class="big" id="big"></div><div class="sub" id="sub"></div></div>
 <button class="a ptt" id="ptt" aria-label="Nhấn giữ để nói"><b>NHẤN GIỮ</b><small>ĐỂ NÓI</small></button>
 <button class="a key red" id="kPw" style="left:170px" aria-label="Nguồn"><svg viewBox="0 0 36 34"><path d="M18 4v11" stroke="#ff4a3a" stroke-width="3.4" stroke-linecap="round"/><path d="M10.5 10.6a12 12 0 1 0 15 0" fill="none" stroke="#ff4a3a" stroke-width="3.4" stroke-linecap="round"/></svg><span>NGUỒN</span></button>
@@ -108,7 +113,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const MAX = 8, TOT = 60000, MENU = ['PHÒNG', 'ÂM LƯỢNG', 'KẺNG BÁO', 'TRẠNG THÁI', 'NGÔN NGỮ'];
+const MAX = 8, TOT = 60000, MENU = ['PHÒNG', 'ÂM LƯỢNG', 'KẺNG BÁO', 'TRẠNG THÁI', 'NGÔN NGỮ', 'THÀNH VIÊN', 'NÓI VỚI', 'SỐ MÁY'];
 const TONE = {
   start: [[1200, 110]], roger: [[1800, 70], [0, 20], [1300, 90]], busy: [[450, 140], [0, 80], [450, 140]],
   power: [[700, 80], [0, 40], [1000, 120]], deny: [[300, 220]],
@@ -119,6 +124,36 @@ const LANGS = ['vi', 'en', 'ru', 'zh'];
 const LANG_NAME = {vi: 'Tiếng Việt', en: 'English', ru: 'Русский', zh: '中文'};
 let LANG = LS('bd.lang') || 'vi';
 const I18N = {
+  'SỐ MÁY': ['UNIT NO.', 'НОМЕР', '编号'],
+  'Xoay núm · THỬ LOA đổi chữ số': ['Turn knob · TEST to move', 'Поворот · ТЕСТ — разряд', '旋钮 · 测试键换位'],
+  'ĐÃ LƯU SỐ MÁY': ['UNIT SAVED', 'НОМЕР СОХРАНЁН', '编号已保存'],
+
+
+  'Tên': ['Name', 'Имя', '名称'],
+  'Mã phòng': ['Room code', 'Код комнаты', '房间号'],
+  'Số máy': ['Unit number', 'Номер устройства', '设备编号'],
+  'Máy đang online': ['Phones online', 'Устройств онлайн', '在线设备'],
+  'Tất cả': ['All', 'Все', '全部'],
+  'Xong': ['Done', 'Готово', '完成'],
+  'Âm lượng': ['Volume', 'Громкость', '音量'],
+  'Kẻng báo': ['Beep', 'Сигнал', '提示音'],
+  'Ngôn ngữ': ['Language', 'Язык', '语言'],
+  'Các máy có cùng mã phòng sẽ tự nối với nhau.': ['Phones with the same room code connect automatically.', 'Устройства с одинаковым кодом комнаты соединяются сами.', '相同房间号的设备会自动连接。'],
+  'Khi thu nhỏ ứng dụng trên Android, bạn vẫn nghe được cả phòng.': ['On Android you keep hearing the room when the app is minimized.', 'На Android вы продолжаете слышать комнату, когда приложение свёрнуто.', '在 Android 上最小化应用后仍可收听房间。'],
+  'Xa': ['far', 'далеко', '远'],
+  'ĐÃ TẮT KHẨN CẤP': ['EMERGENCY OFF', 'ТРЕВОГА СНЯТА', '已取消紧急'],
+  'Máy không còn cần hỗ trợ': ['Help request cleared', 'Запрос помощи снят', '已取消求助'],
+  'SỐ MÁY ĐÃ DÙNG': ['UNIT NUMBER TAKEN', 'НОМЕР ЗАНЯТ', '编号已被占用'],
+  'Chọn số máy khác trong CÀI ĐẶT': ['Pick another number in SETTINGS', 'Выберите другой номер в НАСТРОЙКАХ', '请在设置中选择其他编号'],
+
+  'THÀNH VIÊN': ['MEMBERS', 'УЧАСТНИКИ', '成员'],
+  'NÓI VỚI': ['TALK TO', 'ГОВОРИТЬ С', '对讲对象'],
+  'Bạn': ['You', 'Вы', '你'],
+  'Đang online': ['Online', 'В сети', '在线'],
+  'TẤT CẢ': ['ALL', 'ВСЕ', '全部'],
+  'Chỉ người này nghe': ['Only this person hears', 'Слышит только он', '仅对方可听'],
+  'Cả phòng nghe': ['Whole room hears', 'Слышит вся комната', '全房间可听'],
+  'Nói riêng với': ['Private to', 'Лично для', '私聊：'],
   'PHÒNG': ['ROOM', 'КАНАЛ', '房间'],
   'ÂM LƯỢNG': ['VOLUME', 'ГРОМКОСТЬ', '音量'],
   'KẺNG BÁO': ['BEEP', 'СИГНАЛ', '提示音'],
@@ -127,7 +162,7 @@ const I18N = {
   'CÀI ĐẶT': ['SETTINGS', 'НАСТРОЙКИ', '设置'],
   'BẬT': ['ON', 'ВКЛ', '开'],
   'TẮT': ['OFF', 'ВЫКЛ', '关'],
-  'máy': ['dev.', 'устр.', '台'],
+  'máy': ['units', 'устр.', '台'],
   'KHỞI ĐỘNG…': ['STARTING…', 'ЗАПУСК…', '启动中…'],
   'Vui lòng chờ': ['Please wait', 'Подождите', '请稍候'],
   'KHÔNG CÓ MẠNG': ['NO NETWORK', 'НЕТ СЕТИ', '无网络'],
@@ -191,7 +226,7 @@ function tr(s) {
   if (!t || LANG === 'vi') return s;
   return t[LANGS.indexOf(LANG) - 1] || s;
 }
-const S = {ra: new Map(), rxBars: 0,
+const S = {ra: new Map(), rxBars: 0, mIdx: 0, target: null,
   on: true, boot: false, menu: 0, k: 1, noNet: false,
   room: +(LS('bd.room') || 123), lvl: +(LS('bd.lvl') || 7), beep: LS('bd.beep') !== '0',
   name: 'Máy ' + (100 + Math.floor(Math.random() * 900)),
@@ -201,6 +236,7 @@ const S = {ra: new Map(), rxBars: 0,
   floor: null, press: false, tx: false, fb: '', fs: '', dial: 0, ft: 0, dt: 0, tot: 0, scanT: 0
 };
 S.dial = S.room;
+S.unit = LS('bd.unit') || ''; if (S.unit) S.name = 'Máy ' + S.unit; S.ucs = new Set(); S.help = false; S.uPeer = null; S.uTimer = 0; S.uRetry = 0; S.uWarned = false; S.uDraft = 1; S.uPos = 0; S.uTouched = false;
 const me = () => (S.peer ? S.peer.id : '');
 const vol = () => S.lvl / 10;
 // Máy tìm đường (STUN) và máy trung gian (TURN): giúp nối được khi hai máy khác nhà mạng.
@@ -225,7 +261,7 @@ function applyStatic() {
 function dropRemote(id) {
   const r = S.ra.get(id);
   if (!r) return;
-  try { r.src.disconnect(); r.an.disconnect(); } catch (e) {}
+  try { r.src.disconnect(); r.an.disconnect(); r.g.disconnect(); } catch (e) {}
   r.el.pause(); r.el.srcObject = null; r.el.remove();
   S.ra.delete(id);
 }
@@ -242,6 +278,11 @@ function meterTick() {
   if (n !== S.rxBars) { S.rxBars = n; show(); }
 }
 
+function members() {
+  const peers = [...S.names.entries()].filter(([id]) => S.links.has(id)).sort((a, b) => a[1].localeCompare(b[1]));
+  return [{id: me(), name: S.name, self: true}, ...peers.map(([id, name]) => ({id, name, self: false}))];
+}
+function targets() { return [null, ...members().slice(1)]; }
 // ---------- Âm thanh ----------
 function beep(seq, force) {
   if (!S.ac || !vol() || (!force && !S.beep)) return;
@@ -278,6 +319,7 @@ function startAll() {
 
 // ---------- Phòng và kết nối ----------
 function teardown() {
+  stopUnit();
   S.sess++;
   clearInterval(S.scanT); clearTimeout(S.tot); clearTimeout(S.dt);
   const old = S.peer;
@@ -296,6 +338,7 @@ async function startRoom() {
   if (S.micP) await S.micP;
   if (!S.on || sess !== S.sess || typeof Peer === 'undefined') return show();
   claim(sess, 0);
+  startUnit();
   show();
 }
 function claim(sess, k) {
@@ -363,10 +406,10 @@ function playRemote(id, st) {
     const el = document.createElement('audio');
     el.muted = true; el.autoplay = true; el.setAttribute('playsinline', ''); el.style.display = 'none';
     el.srcObject = st; document.body.appendChild(el);
-    const src = S.ac.createMediaStreamSource(st), an = S.ac.createAnalyser();
+    const src = S.ac.createMediaStreamSource(st), an = S.ac.createAnalyser(), g = S.ac.createGain();
     an.fftSize = 512;
-    src.connect(S.gOut); src.connect(an);
-    S.ra.set(id, {el, src, an});
+    src.connect(g); g.connect(S.gOut); src.connect(an);
+    S.ra.set(id, {el, src, an, g});
     el.play().catch(() => {});
   } catch (e) {}
 }
@@ -391,10 +434,15 @@ function onData(c, d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'hi') S.names.set(c.peer, String(d.name || 'Máy').slice(0, 12));
   else if (d.t === 'tx') {
+    const r = S.ra.get(c.peer);
     if (d.on) {
-      if (S.tx) { if (c.peer < me()) stopTx(); else return; }   // hai máy cùng nói: máy có id nhỏ hơn được nói
+      if (r) r.g.gain.value = (!d.to || d.to === me()) ? 1 : 0;   // nói riêng: máy khác không nghe
+      if (S.tx) { if (c.peer < me()) stopTx(); else return; }     // hai máy cùng nói: máy có id nhỏ hơn được nói
       S.floor = c.peer; beep(TONE.start);
-    } else if (S.floor === c.peer) { S.floor = null; beep(TONE.roger); }
+    } else {
+      if (r) r.g.gain.value = 1;
+      if (S.floor === c.peer) { S.floor = null; beep(TONE.roger); }
+    }
   }
   else if (d.t === 'sos') flash('KHẨN CẤP!', (S.names.get(c.peer) || tr('Có máy')) + ' ' + tr('gọi khẩn'), 'sos', 4000);
   show();
@@ -425,6 +473,50 @@ function netLabel() {
   return ['ĐANG ĐO…', 'Vui lòng chờ vài giây'];
 }
 
+// ---------- Số máy và trạng thái cho quản trị ----------
+function startUnit() {
+  stopUnit();
+  if (!S.on || !S.unit || typeof Peer === 'undefined') return;
+  const p = new Peer('bdu-' + S.unit, {config: {iceServers: ICE}});
+  S.uPeer = p;
+  p.on('connection', c => {
+    const go = () => { S.ucs.add(c); sendUnit(c); };
+    if (c.open) go(); else c.on('open', go);
+    c.on('close', () => S.ucs.delete(c));
+    c.on('error', () => {});
+  });
+  p.on('error', e => {
+    if (e.type !== 'unavailable-id') return;
+    if (!S.uWarned) { S.uWarned = true; flash('SỐ MÁY ĐÃ DÙNG', 'Chọn số máy khác trong CÀI ĐẶT', 'deny', 4000); }
+    S.uRetry = setTimeout(startUnit, 10000);
+  });
+  S.uTimer = setInterval(() => S.ucs.forEach(c => { if (c.open) sendUnit(c); else S.ucs.delete(c); }), 3000);
+}
+function stopUnit() {
+  clearInterval(S.uTimer); S.uTimer = 0;
+  clearTimeout(S.uRetry); S.uRetry = 0;
+  S.ucs.forEach(c => { try { c.close(); } catch (e) {} }); S.ucs.clear();
+  if (S.uPeer) { try { S.uPeer.destroy(); } catch (e) {} S.uPeer = null; }
+}
+function sendUnit(c) {
+  const st = S.tx ? 'talk' : S.floor ? 'recv' : S.links.size ? 'ready' : 'search';
+  try { c.send({unit: S.unit, name: S.name, room: S.room, state: st, links: S.links.size, help: S.help, t: Date.now()}); } catch (e) {}
+}
+// ---------- Số máy và nút THỬ LOA trên màn hình bộ đàm ----------
+function commitUnit() {
+  if (!S.uTouched) return;
+  const u = String(S.uDraft).padStart(3, '0');
+  if (u === S.unit) return;
+  S.unit = u; LS('bd.unit', u);
+  S.name = 'Máy ' + u;
+  sendAll({t: 'hi', name: S.name});
+  startUnit();
+  flash('ĐÃ LƯU SỐ MÁY', u, null, 1500);
+}
+function testKey() {
+  if (S.menu === 8) { S.uPos = (S.uPos + 1) % 3; return show(); }
+  testSpeaker();
+}
 // ---------- Nói ----------
 async function pttDown(e) {
   if (e) { if (e.button > 0) return; if (e.cancelable) e.preventDefault(); }
@@ -435,8 +527,9 @@ async function pttDown(e) {
   if (!S.links.size) return flash('CHƯA CÓ MÁY', 'Chưa thấy máy cùng phòng', 'deny');
   if (!S.mic) return flash('KHÔNG CÓ MICRO', 'Cho phép micro rồi thử lại', 'deny', 2600);
   if (S.floor) return flash('KÊNH BẬN', 'Chờ người kia nói xong', 'busy');
+  const tgt = S.target && S.links.has(S.target) ? S.target : null;
   S.tx = true; S.floor = me(); S.mic.enabled = true;
-  sendAll({t: 'tx', on: true});
+  sendAll({t: 'tx', on: true, to: tgt});
   beep(TONE.start);
   S.tot = setTimeout(() => { flash('HẾT GIỜ NÓI', 'Nhấn lại để nói tiếp', null, 2000); pttUp(); }, TOT);
   show();
@@ -467,7 +560,9 @@ function power() {
 }
 function menuKey() {
   if (!S.on || S.boot) return;
+  if (S.menu === 8) commitUnit();
   S.menu = S.menu >= MENU.length ? 0 : S.menu + 1;
+  if (S.menu === 8) { S.uDraft = +(S.unit || 1); S.uPos = 0; S.uTouched = false; }
   if (!S.menu) flash('ĐÃ LƯU', '', null, 1200);
   show();
 }
@@ -480,6 +575,12 @@ function tune(d) {
   S.dt = setTimeout(() => setRoom(S.dial), 900);
 }
 function adjust(d) {
+  if (S.menu === 8) {
+    const dg = [Math.floor(S.uDraft / 100) % 10, Math.floor(S.uDraft / 10) % 10, S.uDraft % 10];
+    dg[S.uPos] = ((dg[S.uPos] + d) % 10 + 10) % 10;
+    S.uDraft = clamp(dg[0] * 100 + dg[1] * 10 + dg[2], 1, 2000); S.uTouched = true;
+    return show();
+  }
   if (S.menu === 1) {
     S.room = S.dial = clamp(S.room + d, 1, 999); LS('bd.room', S.room);
     clearTimeout(S.dt); S.dt = setTimeout(startRoom, 700);
@@ -490,6 +591,14 @@ function adjust(d) {
   } else if (S.menu === 5) {
     LANG = LANGS[(LANGS.indexOf(LANG) + d + LANGS.length) % LANGS.length];
     LS('bd.lang', LANG); applyStatic();
+  } else if (S.menu === 6) {
+    S.mIdx = clamp(S.mIdx + d, 0, members().length - 1);
+  } else if (S.menu === 7) {
+    const t = targets();
+    let i = t.findIndex(x => x && x.id === S.target);
+    if (i < 0) i = 0;
+    i = clamp(i + d, 0, t.length - 1);
+    S.target = t[i] ? t[i].id : null;
   }
   show();
 }
@@ -507,18 +616,33 @@ function flash(big, sub, tone, ms = 1800) {
 }
 function show() {
   $('lcd').classList.toggle('off', !S.on);
-  $('led').classList.toggle('on', S.on);
+  $('led').className = 'a led' + (!S.on ? '' : S.tx ? ' tx' : S.links.size ? ' ok' : ' on');
   $('ptt').classList.toggle('on', S.press);
   let t1 = tr('PHÒNG') + ': ' + S.room, t2 = S.links.size + ' ' + tr('máy'), big = '', sub = '';
   if (S.menu) {
     t1 = tr('CÀI ĐẶT') + ' · ' + tr(MENU[S.menu - 1]); t2 = S.menu + '/' + MENU.length;
     if (S.menu === 4) [big, sub] = netLabel().map(tr);
     else if (S.menu === 5) { big = LANG_NAME[LANG]; sub = tr('Xoay núm · CÀI ĐẶT để tiếp'); }
+    else if (S.menu === 6) {
+      const m = members(), c = m[clamp(S.mIdx, 0, m.length - 1)];
+      t2 = (m.indexOf(c) + 1) + '/' + m.length;
+      big = c.name; sub = c.self ? tr('Bạn') : tr('Đang online');
+    }
+    else if (S.menu === 7) {
+      const tg = targets().find(x => x && x.id === S.target);
+      big = tg ? tg.name : tr('TẤT CẢ');
+      sub = tg ? tr('Chỉ người này nghe') : tr('Cả phòng nghe');
+    }
+    else if (S.menu === 8) {
+      big = String(S.uDraft).padStart(3, '0').split('').map((x, i) => i === S.uPos ? '[' + x + ']' : x).join(' ');
+      sub = tr('Xoay núm · THỬ LOA đổi chữ số');
+    }
     else {
       big = S.menu === 1 ? String(S.room) : S.menu === 2 ? S.lvl + '/10' : (S.beep ? tr('BẬT') : tr('TẮT'));
       sub = tr('Xoay núm · CÀI ĐẶT để tiếp');
     }
   } else if (S.on) {
+    const tgt = S.target && S.links.has(S.target) ? S.target : null;
     if (S.boot) { big = tr('KHỞI ĐỘNG…'); sub = tr('Vui lòng chờ'); }
     else if (S.fb) { big = S.fb; sub = S.fs; }
     else if (S.noNet || typeof Peer === 'undefined') { big = tr('KHÔNG CÓ MẠNG'); sub = tr('Cần internet để tìm máy'); }
@@ -529,11 +653,12 @@ function show() {
       sub = (S.names.get(S.floor) || tr('Có người')) + ' ' + tr('đang nói') + '  [' + '='.repeat(S.rxBars) + ' '.repeat(5 - S.rxBars) + ']';
     }
     else if (!S.links.size) { big = tr('ĐANG TÌM…'); sub = tr('Chưa thấy máy cùng phòng'); }
-    else { big = tr('SẴN SÀNG'); sub = tr('Nhấn giữ để nói'); }
+    else { const pf = members().filter(x => !x.self)[0]; big = tr('SẴN SÀNG'); sub = tgt ? tr('Nói riêng với') + ' ' + (S.names.get(tgt) || '') : (pf ? pf.name + ' (' + tr('Xa') + ')' : tr('Nhấn giữ để nói')); }
   }
   $('rTop').textContent = t1; $('cnt').textContent = t2;
   $('big').textContent = big; $('big').style.fontSize = big.length > 12 ? '30px' : '';
   $('sub').textContent = sub;
+  if (window.Android) { try { Android.status(t1 + ' · ' + t2); } catch (e) {} }
 }
 function testSpeaker() {
   startAll();
@@ -550,6 +675,9 @@ function testSpeaker() {
 function sos() {
   startAll();
   if (!S.on || S.boot) return;
+  S.help = !S.help;
+  S.ucs.forEach(c => { if (c.open) sendUnit(c); });
+  if (!S.help) return flash('ĐÃ TẮT KHẨN CẤP', 'Máy không còn cần hỗ trợ', null, 2000);
   if (!S.links.size) return flash('CHƯA CÓ MÁY', 'Không có máy nào trong phòng', 'deny');
   sendAll({t: 'sos'});
   flash('ĐÃ GỬI KHẨN CẤP', 'Các máy trong phòng đã được báo', 'sos', 3000);
@@ -593,7 +721,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); pttUp(); } });
 $('kPw').onclick = power;
 $('kSet').onclick = menuKey;
-$('kTest').onclick = testSpeaker;
+$('kTest').onclick = testKey;
 $('sos').onclick = sos;
 
 // ---------- Vẽ các rãnh gân và lỗ thoát âm ----------

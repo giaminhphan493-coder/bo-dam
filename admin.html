@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Quản trị bộ đàm</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101012;color:#eee;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#1c1c1e;padding:10px 12px;border-bottom:1px solid #2c2c2e}
+h1{font-size:17px;margin:0 0 6px}
+.stats{display:flex;gap:14px;color:#aeaeb2;font-size:13px}
+.stats b{color:#fff;font-size:15px}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+button{background:#2c2c2e;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button.on{background:#ff9f0a;color:#111}
+#progress{color:#8e8e93;font-size:12px;margin-top:6px;min-height:16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;padding:10px 10px 96px}
+.u{height:40px;border-radius:7px;background:#2c2c2e;color:#636366;display:flex;align-items:center;justify-content:center;font:600 13px ui-monospace,Menlo,Consolas,monospace;cursor:pointer;user-select:none}
+.u.ok{background:#1f5e2f;color:#d6ffe0}
+.u.talk{background:#8a4b00;color:#ffe2b0}
+.u.recv{background:#0a4a7a;color:#cde8ff}
+.u.help{background:#b0182a;color:#fff}
+.u.hide{display:none}
+#detail{position:fixed;left:0;right:0;bottom:0;background:#1c1c1e;border-top:1px solid #2c2c2e;padding:10px 12px;min-height:80px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>Quản trị bộ đàm · Máy 001 đến 2000</h1>
+<div class="stats"><span>Đang online <b id="nOn">0</b></span><span>Cần hỗ trợ <b id="nHelp">0</b></span></div>
+<div class="tools"><button id="bScan" type="button">Quét máy</button><button id="bHelp" type="button">Chỉ máy cần hỗ trợ</button></div>
+<div id="progress">Đang kết nối…</div>
+</header>
+<div id="grid"></div>
+<div id="detail">Chạm một ô để xem máy đó đang làm gì.</div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const N = 2000;
+const conns = new Map(), info = new Map(), pending = new Map(), cells = [];
+let peer = null, scanning = false, onlyHelp = false, selected = 0;
+const pad = n => String(n).padStart(3, '0');
+const escH = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+for (let n = 1; n <= N; n++) {
+  const el = document.createElement('div');
+  el.className = 'u'; el.textContent = pad(n);
+  el.onclick = () => { selected = n; renderDetail(); };
+  $('grid').appendChild(el); cells.push(el);
+}
+function paint(n) {
+  const d = info.get(n); let c = 'u';
+  if (conns.has(n) && d) c += d.help ? ' help' : d.state === 'talk' ? ' talk' : d.state === 'recv' ? ' recv' : ' ok';
+  if (onlyHelp && !(d && d.help)) c += ' hide';
+  cells[n - 1].className = c;
+}
+function renderDetail() {
+  if (!selected) return;
+  const d = info.get(selected), el = $('detail');
+  if (!conns.has(selected) || !d) { el.innerHTML = '<b>Máy ' + pad(selected) + '</b><br>Không online khi quét.'; return; }
+  const st = {ready: 'Sẵn sàng', talk: 'Đang nói', recv: 'Đang nhận', search: 'Đang tìm máy'}[d.state] || d.state;
+  el.innerHTML = '<b>Máy ' + pad(selected) + ' · ' + escH(d.name) + '</b><br>Phòng ' + escH(d.room) + ' · ' + st + ' · ' + d.links + ' máy kết nối'
+    + (d.help ? '<br><b style="color:#ff6b6b">CẦN HỖ TRỢ</b>' : '')
+    + '<br><span style="color:#8e8e93">Cập nhật ' + new Date(d.t).toLocaleTimeString('vi-VN') + '</span>';
+}
+function refresh() {
+  let help = 0;
+  info.forEach((d, n) => { if (conns.has(n) && d.help) help++; });
+  $('nOn').textContent = conns.size;
+  $('nHelp').textContent = help;
+  renderDetail();
+}
+function probe(n) {
+  return new Promise(resolve => {
+    const id = 'bdu-' + pad(n);
+    let c = null, done = false, timer = 0;
+    const finish = ok => {
+      if (done) return;
+      done = true; clearTimeout(timer); pending.delete(id);
+      if (!ok && c) { try { c.close(); } catch (e) {} }
+      resolve(ok);
+    };
+    pending.set(id, finish);
+    timer = setTimeout(() => finish(false), 8000);
+    c = peer.connect(id, {reliable: true});
+    c.on('open', () => { conns.set(n, c); paint(n); refresh(); finish(true); });
+    c.on('data', d => { info.set(n, d); paint(n); refresh(); });
+    c.on('close', () => { conns.delete(n); info.delete(n); paint(n); refresh(); });
+    c.on('error', () => finish(false));
+  });
+}
+async function scanAll() {
+  if (scanning || !peer) return;
+  scanning = true; $('bScan').textContent = 'Đang quét…';
+  const todo = [];
+  for (let n = 1; n <= N; n++) if (!conns.has(n)) todo.push(n);
+  let next = 0, done = 0;
+  const worker = async () => {
+    while (next < todo.length) {
+      const n = todo[next++];
+      await probe(n);
+      done++;
+      if (done % 25 === 0 || done === todo.length) $('progress').textContent = 'Đã quét ' + done + ' / ' + todo.length;
+    }
+  };
+  await Promise.all(Array.from({length: 20}, () => worker()));
+  scanning = false; $('bScan').textContent = 'Quét máy';
+  $('progress').textContent = 'Quét xong: ' + conns.size + ' máy đang online';
+  refresh();
+}
+$('bScan').onclick = scanAll;
+$('bHelp').onclick = () => {
+  onlyHelp = !onlyHelp; $('bHelp').classList.toggle('on', onlyHelp);
+  for (let n = 1; n <= N; n++) paint(n);
+};
+peer = new Peer();
+peer.on('open', () => { $('progress').textContent = 'Đã kết nối, đang quét…'; scanAll(); });
+peer.on('error', e => {
+  if (e.type === 'peer-unavailable') {
+    const m = /bdu-\d{3}/.exec(e.message || '');
+    if (m && pending.has(m[0])) pending.get(m[0])(false);
+    return;
+  }
+  $('progress').textContent = 'Lỗi kết nối: ' + e.type;
+});
+setInterval(() => { if (!scanning && peer && peer.open) scanAll(); }, 300000);
+</script>
+</body>
+</html>
