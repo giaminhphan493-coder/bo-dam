@@ -345,14 +345,14 @@ function claim(sess, k) {
   if (sess !== S.sess) return;
   if (k >= MAX) return flash('PHÒNG ĐẦY', 'Tối đa ' + MAX + ' máy mỗi phòng', 'deny', 4000);
   let ok = false;
-  const p = new Peer('bd-' + S.room + '-' + k, {config: {iceServers: ICE}});
+  const p = new Peer('bd-' + S.room + '-' + k, {config: {iceServers: ICE, iceCandidatePoolSize: 4}});
   p.on('open', () => {
     if (sess !== S.sess) return p.destroy();
     ok = true; S.peer = p; S.slot = k; S.noNet = false;
     p.on('connection', attach);
     p.on('call', answer);
     p.on('disconnected', () => setTimeout(() => { if (sess === S.sess && !p.destroyed) p.reconnect(); }, 2000));
-    clearInterval(S.scanT); S.scanT = setInterval(scan, 3000);
+    clearInterval(S.scanT); S.scanT = setInterval(scan, 2000);
     scan(); show();
   });
   p.on('error', e => {
@@ -572,7 +572,7 @@ function tune(d) {
   S.dial = clamp(S.dial + d, 1, 999);
   flash(tr('DÒ PHÒNG') + ' ' + S.dial, 'Thả núm để vào phòng', null, 900);
   clearTimeout(S.dt);
-  S.dt = setTimeout(() => setRoom(S.dial), 900);
+  S.dt = setTimeout(() => setRoom(S.dial), 350);
 }
 function adjust(d) {
   if (S.menu === 8) {
@@ -583,7 +583,7 @@ function adjust(d) {
   }
   if (S.menu === 1) {
     S.room = S.dial = clamp(S.room + d, 1, 999); LS('bd.room', S.room);
-    clearTimeout(S.dt); S.dt = setTimeout(startRoom, 700);
+    clearTimeout(S.dt); S.dt = setTimeout(startRoom, 250);
   } else if (S.menu === 2) {
     S.lvl = clamp(S.lvl + d, 0, 10); LS('bd.lvl', S.lvl); applyVol(); beep([[900, 60]]);
   } else if (S.menu === 3) {
