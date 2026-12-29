@@ -29,6 +29,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .lcd{left:169px;top:802px;width:382px;height:156px;border-radius:10px;color:#0f1d07;background:radial-gradient(ellipse at 50% 36%,#eaff9f 0,#cdf56e 46%,#a8e04a 82%,#94d43a 100%);box-shadow:inset 0 0 18px rgba(60,100,0,.35),inset 0 1px 0 rgba(255,255,255,.55)}
 .lcd.off{background:#2c3b1b;color:#2c3b1b}
 .lcd.off>*{visibility:hidden}
+#lcdCv{position:absolute;left:0;top:0;width:382px;height:156px;display:none;border-radius:10px;pointer-events:none}
+.lcd.canvas #lcdCv{display:block}
+.lcd.canvas .big,.lcd.canvas .sub{display:none}
+.lcd.canvas .r1,.lcd.cam .r1{display:none}
+.lcd-map,.lcd-vid,.lcd-sq{display:none;position:absolute;left:0;top:0;width:382px;height:156px}
+.lcd-map{left:10px;top:36px;width:362px;height:88px}
+.lcd.map #lcdCv{display:block;left:10px;top:36px;width:362px;height:88px}
+.lcd.map .big{display:none}
+.lcd.cam{overflow:hidden}
+.lcd.gmap .lcd-map{display:block}
+.lcd.gmap #lcdCv{display:none}
+.lcd.cam .lcd-vid{display:block;object-fit:cover}
+.lcd.cam #lcdCv{display:none}
+.lcd.cam .big,.lcd.cam .sub{display:none}
+.lcd-sq{left:131px;top:18px;width:120px;height:120px;border:3px solid #34c759;border-radius:12px;box-sizing:border-box;box-shadow:0 0 0 900px rgba(0,0,0,.35)}
+.lcd.cam .lcd-sq{display:block}
 .lcd .r1{position:absolute;left:19px;right:20px;top:8px;display:flex;justify-content:space-between;font:700 21px/26px BDMono,BDMono2,BDSans,monospace;white-space:nowrap}
 .lcd .big{position:absolute;left:0;right:0;top:53px;text-align:center;font:700 34px/52px BDSans,sans-serif;white-space:nowrap}
 .lcd .sub{position:absolute;left:19px;right:10px;bottom:4px;font:700 20px/24px BDMono,BDMono2,BDSans,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -50,6 +66,46 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .led.ok{background:#34c759;box-shadow:0 0 10px #34c759}
 .led.tx{background:#ff3b30;box-shadow:0 0 12px #ff3b30}
 .wifi{left:456px;top:519px;font:700 15px/18px BDSans,sans-serif;letter-spacing:2px;color:#e8e8e8}
+.callbar{left:172px;top:1016px;width:376px;height:248px;display:none}
+.callbar.on{display:block}
+.callbar .cb{display:none;position:absolute;top:0;width:176px;height:248px;border:0;border-radius:34px;color:#fff;font:700 40px/1.1 BDSans,sans-serif;cursor:pointer}
+.callbar.in .cb.no,.callbar.in .cb.yes,.callbar.ack .cb.ack{display:block}
+.cb.no{left:0;background:linear-gradient(#ff6b5c,#e0231a)}
+.cb.yes{right:0;background:linear-gradient(#6ce48a,#22b04a)}
+.cb.ack{left:0;width:376px;background:linear-gradient(#ff6b5c,#c81d12)}
+.ptt.hide{opacity:.35;pointer-events:none}
+.rip{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:4px solid rgba(255,255,255,.9);pointer-events:none;animation:rp .6s ease-out forwards}
+@keyframes rp{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
+#hp{left:540px;top:60px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffb55a,#ff8a2b 60%,#e25a00);display:none;box-shadow:0 0 18px rgba(255,140,40,.7)}
+#hp.on{display:block}
+#hp svg{position:absolute;left:24px;top:24px;width:72px;height:72px}
+body.alarm{background:#c4161f!important}
+.mtop{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
+.back{width:40px;height:40px;border:0;border-radius:20px;background:#e5e5ea;font-size:26px;line-height:1;cursor:pointer}
+.mtitle{font-weight:700;font-size:20px}
+.msub{color:#555;font-size:15px;margin:2px 0 8px}
+.mshare{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:12px;padding:12px 14px;margin:8px 0}
+.mapbox{position:relative;width:100%;height:300px;overflow:hidden;background:#dfe9d3;border-radius:14px;margin:8px 0}
+.mapin{position:absolute;left:0;top:0;width:100%;height:100%}
+.mapin img{position:absolute;width:256px;height:256px;user-select:none}
+.mk{position:absolute;transform:translate(-50%,-120%);background:#111;color:#fff;border-radius:10px;padding:2px 8px;font-size:13px;white-space:nowrap}
+.mdot{position:absolute;width:14px;height:14px;border-radius:50%;background:#0a84ff;border:3px solid #fff;transform:translate(-50%,-50%)}
+.mcr{position:absolute;right:6px;bottom:4px;font-size:11px;color:#333;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:6px}
+.mrow{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:12px 14px;border-bottom:1px solid #e5e5ea}
+.mrow:first-child{border-radius:12px 12px 0 0}
+.mrow:last-child{border-bottom:0;border-radius:0 0 12px 12px}
+.arr{display:inline-block;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:16px solid #ff8a2b;margin-right:10px;vertical-align:middle}
+.qrcard{background:#fff;border-radius:16px;padding:16px;text-align:center;margin:10px 0}
+#qrbox svg{width:260px;height:260px}
+.qrroom{font-weight:700;font-size:20px;margin-top:8px}
+.btnrow{display:flex;gap:10px;margin-top:12px}
+.pill{flex:1;min-height:46px;border:0;border-radius:23px;background:#0a84ff;color:#fff;font:600 16px -apple-system,sans-serif;cursor:pointer}
+.camwrap{position:relative;width:100%;aspect-ratio:3/4;background:#000;border-radius:16px;overflow:hidden}
+#cam{width:100%;height:100%;object-fit:cover}
+.frame{position:absolute;left:18%;top:22%;width:64%;height:44%;border:3px solid #34c759;border-radius:14px;box-sizing:border-box}
+.jcard{background:#fff;border-radius:18px;padding:18px;width:86%;max-width:360px;color:#111}
+.jt{font-weight:700;font-size:20px}
+.jr{font-size:18px;margin:8px 0 6px}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -97,8 +153,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 </svg>
 <a class="a brand" href="gioi-thieu.html" target="_blank" rel="noopener">BỘ ĐÀM</a>
 <div class="a led on" id="led"></div>
-<div class="a wifi">WIFI</div>
-<div class="a lcd" id="lcd"><div class="r1"><span id="rTop"></span><span id="cnt"></span></div><div class="big" id="big"></div><div class="sub" id="sub"></div></div>
+<div class="a wifi" id="wifi">WIFI</div>
+<div class="a callbar" id="callbar"><button class="cb no" id="cbNo" type="button"></button><button class="cb yes" id="cbYes" type="button"></button><button class="cb ack" id="cbAck" type="button"></button></div>
+<div class="a" id="hp"><svg viewBox="0 0 72 72"><path d="M14 46V36a22 22 0 0 1 44 0v10" fill="none" stroke="#fff" stroke-width="6"/><rect x="8" y="40" width="14" height="22" rx="5" fill="#fff"/><rect x="50" y="40" width="14" height="22" rx="5" fill="#fff"/></svg></div>
+<div class="a lcd" id="lcd"><canvas id="lcdCv" width="382" height="156"></canvas><div class="r1"><span id="rTop"></span><span id="cnt"></span></div><div class="big" id="big"></div><div class="sub" id="sub"></div><div class="lcd-map" id="lcdMap"></div><video class="lcd-vid" id="lcdVid" playsinline muted></video><div class="lcd-sq" id="lcdSq"></div></div>
 <button class="a ptt" id="ptt" aria-label="Nhấn giữ để nói"><b>NHẤN GIỮ</b><small>ĐỂ NÓI</small></button>
 <button class="a key red" id="kPw" style="left:170px" aria-label="Nguồn"><svg viewBox="0 0 36 34"><path d="M18 4v11" stroke="#ff4a3a" stroke-width="3.4" stroke-linecap="round"/><path d="M10.5 10.6a12 12 0 1 0 15 0" fill="none" stroke="#ff4a3a" stroke-width="3.4" stroke-linecap="round"/></svg><span>NGUỒN</span></button>
 <button class="a key" id="kSet" style="left:302px;width:117px" aria-label="Cài đặt"><svg viewBox="0 0 36 34"><path d="M6 8h24M6 17h24M6 26h24" stroke="#f6f6f6" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="8" r="3.8" fill="#f6f6f6" stroke="#1c1c1c" stroke-width="1.5"/><circle cx="24" cy="17" r="3.8" fill="#f6f6f6" stroke="#1c1c1c" stroke-width="1.5"/><circle cx="16" cy="26" r="3.8" fill="#f6f6f6" stroke="#1c1c1c" stroke-width="1.5"/></svg><span>CÀI ĐẶT</span></button>
@@ -113,7 +171,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const MAX = 8, TOT = 60000, MENU = ['PHÒNG', 'ÂM LƯỢNG', 'KẺNG BÁO', 'TRẠNG THÁI', 'NGÔN NGỮ', 'THÀNH VIÊN', 'NÓI VỚI', 'SỐ MÁY'];
+const MAX = 8, TOT = 60000, MENU = ['PHÒNG', 'ÂM LƯỢNG', 'KẺNG BÁO', 'TRẠNG THÁI', 'NGÔN NGỮ', 'THÀNH VIÊN', 'NÓI VỚI', 'SỐ MÁY', 'BẢN ĐỒ', 'MỜI BẠN', 'QUÉT MÃ', 'CHẾ ĐỘ'];
 const TONE = {
   start: [[1200, 110]], roger: [[1800, 70], [0, 20], [1300, 90]], busy: [[450, 140], [0, 80], [450, 140]],
   power: [[700, 80], [0, 40], [1000, 120]], deny: [[300, 220]],
@@ -124,6 +182,113 @@ const LANGS = ['vi', 'en', 'ru', 'zh'];
 const LANG_NAME = {vi: 'Tiếng Việt', en: 'English', ru: 'Русский', zh: '中文'};
 let LANG = LS('bd.lang') || 'vi';
 const I18N = {
+  'KHÔNG MỞ ĐƯỢC CAMERA': ['NO CAMERA', 'НЕТ КАМЕРЫ', '无法打开摄像头'],
+  'Cho phép camera rồi thử lại': ['Allow camera and try again', 'Разрешите камеру и повторите', '请允许摄像头后重试'],
+  'Đang lấy vị trí của bạn…': ['Getting your location…', 'Определяем позицию…', '正在获取您的位置…'],
+  'Tôi': ['Me', 'Я', '我'],
+
+  'BẠN Ở ĐÂU?': ['WHERE ARE YOU?', 'ГДЕ ВЫ?', '你在哪？'],
+  'THANG': ['ZOOM', 'МАСШТАБ', '比例'],
+  'CHIA SẺ BẬT': ['SHARE ON', 'ПОЗИЦИЯ ВКЛ', '分享开'],
+  'CHIA SẺ TẮT': ['SHARE OFF', 'ПОЗИЦИЯ ВЫКЛ', '分享关'],
+  'CHƯA CÓ VỊ TRÍ': ['NO LOCATION', 'НЕТ ПОЗИЦИИ', '无位置'],
+  'Bật GPS và cho phép vị trí': ['Turn on GPS and allow location', 'Включите GPS и разрешите геопозицию', '请开启定位并允许'],
+  'Chưa có máy chia sẻ': ['No device sharing', 'Нет устройств', '暂无设备分享'],
+  'Quét mã để vào phòng': ['Scan the code to join', 'Сканируйте код для входа', '扫码加入'],
+  'THỬ LOA gửi link': ['TEST sends link', 'ТЕСТ — ссылка', '测试键发送链接'],
+  'Cần mạng để tạo QR': ['Internet needed for QR', 'Нужна сеть для QR', '需要网络生成二维码'],
+  'Đang tạo mã QR…': ['Making QR…', 'Создание QR…', '正在生成…'],
+  'VÀO PHÒNG': ['JOIN ROOM', 'ВОЙТИ', '加入房间'],
+  'THỬ LOA: vào · NGUỒN: huỷ': ['TEST: join · POWER: cancel', 'ТЕСТ: войти · ПИТАНИЕ: отмена', '测试键加入 · 电源键取消'],
+
+  'BÁO KHẨN': ['SOS', 'SOS', 'SOS'],
+  'Giữ nút đỏ 3 giây': ['Hold red button 3 seconds', 'Держите красную кнопку 3 сек', '长按红色按钮3秒'],
+  'BẢN ĐỒ': ['MAP', 'КАРТА', '地图'],
+  'MỜI BẠN': ['INVITE', 'ПРИГЛАСИТЬ', '邀请'],
+  'QUÉT MÃ': ['SCAN', 'СКАН', '扫码'],
+  'CHẾ ĐỘ': ['MODE', 'РЕЖИМ', '模式'],
+  'TỰ ĐỘNG': ['AUTO', 'АВТО', '自动'],
+  'INTERNET': ['INTERNET', 'ИНТЕРНЕТ', '网络'],
+  'Ở GẦN': ['NEARBY', 'РЯДОМ', '附近'],
+  'Chia sẻ vị trí · THỬ LOA mở bản đồ': ['Share location · TEST opens map', 'Геопозиция · ТЕСТ — карта', '分享位置 · 测试键打开地图'],
+  'THỬ LOA hiện mã QR': ['TEST shows QR code', 'ТЕСТ — показать QR', '测试键显示二维码'],
+  'THỬ LOA mở camera': ['TEST opens camera', 'ТЕСТ — камера', '测试键打开摄像头'],
+  'Xoay núm đổi chế độ': ['Turn knob to change mode', 'Поворот — сменить режим', '旋钮切换模式'],
+  'Chia sẻ vị trí của tôi': ['Share my location', 'Делиться моей позицией', '分享我的位置'],
+  'Bản đồ radar: chạy được cả khi không có mạng. Vị trí chỉ chia sẻ khi bạn bật.': ['Radar map works offline. Location is shared only when on.', 'Радар работает без сети. Позиция передаётся только при включении.', '雷达地图离线可用，开启后才分享位置。'],
+  'Vừa xong': ['Just now', 'Только что', '刚刚'],
+  'phút trước': ['min ago', 'мин назад', '分钟前'],
+  'Chưa có máy nào chia sẻ vị trí': ['No device is sharing location', 'Нет устройств с геопозицией', '暂无设备分享位置'],
+  'Quét mã này để vào phòng': ['Scan this code to join room', 'Сканируйте код, чтобы войти', '扫描此码加入房间'],
+  'Gửi link': ['Send link', 'Отправить ссылку', '发送链接'],
+  'Không vẽ được mã QR': ['Could not draw QR', 'QR не отображён', '无法绘制二维码'],
+  'Cần mạng để tạo mã QR, hãy dùng link bên dưới': ['Internet needed for QR, use the link below', 'Нужна сеть для QR, используйте ссылку', '生成二维码需要网络，请使用下方链接'],
+  'Đưa mã QR vào giữa khung hình': ['Put the QR code in the center', 'Наведите на QR-код по центру', '将二维码对准中间'],
+  'Không mở được camera. Hãy cho phép camera.': ['Camera not available. Allow camera.', 'Камера недоступна. Разрешите камеру.', '无法打开摄像头，请允许访问'],
+  'Vào phòng này?': ['Join this room?', 'Войти в эту комнату?', '加入此房间？'],
+  'Huỷ': ['Cancel', 'Отмена', '取消'],
+  'Vào': ['Join', 'Войти', '加入'],
+  'VÀO PHÒNG?': ['JOIN ROOM?', 'ВОЙТИ?', '加入房间？'],
+  'ĐÃ VÀO PHÒNG': ['JOINED', 'ВОШЛИ', '已加入'],
+  'ĐÃ SAO CHÉP': ['COPIED', 'СКОПИРОВАНО', '已复制'],
+  'KHÔNG BẬT ĐƯỢC': ['COULD NOT START', 'НЕ УДАЛОСЬ', '无法启动'],
+  'Cần bản Android và quyền Bluetooth': ['Needs Android app and Bluetooth permission', 'Нужны приложение Android и Bluetooth', '需要安卓应用和蓝牙权限'],
+  'Cần cấp quyền Bluetooth và vị trí': ['Grant Bluetooth and location permission', 'Разрешите Bluetooth и геолокацию', '请授予蓝牙和定位权限'],
+
+  'BẢN ĐỒ': ['MAP', 'КАРТА', '地图'],
+  'MỜI BẠN': ['INVITE', 'ПРИГЛАСИТЬ', '邀请'],
+  'QUÉT MÃ': ['SCAN CODE', 'СКАНИРОВАТЬ', '扫码'],
+  'CHIA SẺ: BẬT': ['SHARE: ON', 'ДЕЛИТЬСЯ: ВКЛ', '共享：开'],
+  'CHIA SẺ: TẮT': ['SHARE: OFF', 'ДЕЛИТЬСЯ: ВЫКЛ', '共享：关'],
+  'Xoay núm bật/tắt · THỬ LOA mở bản đồ': ['Turn knob on/off · TEST opens map', 'Поворот вкл/выкл · ТЕСТ — карта', '旋钮开关 · 测试键开地图'],
+  'Thử loa để hiện mã QR': ['Press TEST to show QR code', 'ТЕСТ — показать QR-код', '按测试键显示二维码'],
+  'Thử loa để quét mã vào phòng': ['Press TEST to scan a code to join', 'ТЕСТ — сканировать код для входа', '按测试键扫码入房'],
+  'Bạn ở đâu?': ['Where are you?', 'Где вы?', '你在哪？'],
+  'Chia sẻ vị trí của tôi': ['Share my location', 'Делиться моим местом', '共享我的位置'],
+  'Mở bản đồ là thấy nhau': ['Open the map to see each other', 'Откройте карту, чтобы увидеть друг друга', '打开地图即可互相看到'],
+  'Vừa xong': ['Just now', 'Только что', '刚刚'],
+  'phút trước': ['min ago', 'мин назад', '分钟前'],
+  'Chưa có vị trí': ['No location yet', 'Нет местоположения', '暂无位置'],
+  'KHÔNG CÓ VỊ TRÍ': ['NO LOCATION', 'НЕТ ГЕОЛОКАЦИИ', '无位置'],
+  'Cho phép vị trí để chia sẻ': ['Allow location to share', 'Разрешите геолокацию', '允许定位以共享'],
+  'Máy này không hỗ trợ định vị': ['This device has no location', 'Нет поддержки геолокации', '设备不支持定位'],
+  'Mời bạn': ['Invite', 'Пригласить', '邀请'],
+  'Quét mã là vào phòng': ['Scan the code to join', 'Сканируйте код, чтобы войти', '扫码即可入房'],
+  'Gửi link': ['Share link', 'Поделиться ссылкой', '分享链接'],
+  'Phòng': ['Room', 'Комната', '房间'],
+  'Đưa mã QR vào khung': ['Place the QR code in the frame', 'Наведите QR-код на рамку', '将二维码对准框内'],
+  'Máy này không quét được mã. Hãy dùng núm để chọn số phòng.': ['This device cannot scan. Use the knob to pick the room.', 'Сканирование недоступно. Выберите комнату ручкой.', '此设备无法扫码，请用旋钮选择房间。'],
+  'Không mở được camera. Cho phép camera rồi thử lại.': ['Camera unavailable. Allow camera and retry.', 'Камера недоступна. Разрешите камеру.', '无法打开相机，请允许后重试。'],
+  'Vào phòng này?': ['Join this room?', 'Войти в эту комнату?', '加入此房间？'],
+  'Huỷ': ['Cancel', 'Отмена', '取消'],
+  'Vào': ['Join', 'Войти', '加入'],
+  'MÃ KHÔNG HỢP LỆ': ['INVALID CODE', 'НЕВЕРНЫЙ КОД', '无效代码'],
+  'BẬT MÁY TRƯỚC': ['POWER ON FIRST', 'СНАЧАЛА ВКЛЮЧИТЕ', '请先开机'],
+  'VÀO PHÒNG': ['JOINED', 'ВОШЛИ', '已加入'],
+  'ĐÃ CHÉP LINK': ['LINK COPIED', 'ССЫЛКА СКОПИРОВАНА', '链接已复制'],
+
+  'ĐANG PHÁT': ['TRANSMITTING', 'ПЕРЕДАЧА', '发射中'],
+  'CÓ CUỘC GỌI': ['INCOMING CALL', 'ВХОДЯЩИЙ ВЫЗОВ', '来电'],
+  'ĐANG GỌI': ['CALLING', 'ВЫЗОВ', '通话中'],
+  'Từ chối': ['DECLINE', 'ОТКЛОНИТЬ', '拒绝'],
+  'Nghe': ['ANSWER', 'ОТВЕТИТЬ', '接听'],
+  'Kết thúc': ['END', 'ЗАВЕРШИТЬ', '挂断'],
+  'Tắt tiếng': ['MUTE', 'БЕЗ ЗВУКА', '静音'],
+  'Bật tiếng': ['UNMUTE', 'СО ЗВУКОМ', '取消静音'],
+  'Loa ngoài': ['SPEAKER', 'ДИНАМИК', '免提'],
+  'KHẨN CẤP': ['EMERGENCY', 'ТРЕВОГА', '紧急'],
+  'ĐÃ BÁO KHẨN': ['SOS SENT', 'SOS ОТПРАВЛЕН', '紧急已发送'],
+  'ĐÃ BIẾT': ['ACKNOWLEDGED', 'ПРИНЯТО', '已知悉'],
+  'Chờ bắt máy…': ['Ringing…', 'Вызов…', '响铃中…'],
+  'Các máy trong phòng đã được báo': ['Room devices were notified', 'Устройства в комнате оповещены', '房间内设备已通知'],
+  'VOL': ['VOL', 'ГРОМК', '音量'],
+  'Chọn máy NÓI VỚI trước': ['Pick a target in TALK TO first', 'Сначала выберите «ГОВОРИТЬ С»', '请先选择对讲对象'],
+  'KẾT THÚC CUỘC GỌI': ['CALL ENDED', 'ВЫЗОВ ЗАВЕРШЕН', '通话结束'],
+  'BỊ TỪ CHỐI': ['DECLINED', 'ОТКЛОНЕНО', '已拒绝'],
+  'KHÔNG AI NGHE': ['NO ANSWER', 'НЕТ ОТВЕТА', '无人接听'],
+  'CHỌN MÁY': ['SELECT DEVICE', 'ВЫБЕРИТЕ', '选择设备'],
+  'Chạy nền': ['Background', 'Фон', '后台'],
+
   'SỐ MÁY': ['UNIT NO.', 'НОМЕР', '编号'],
   'Xoay núm · THỬ LOA đổi chữ số': ['Turn knob · TEST to move', 'Поворот · ТЕСТ — разряд', '旋钮 · 测试键换位'],
   'ĐÃ LƯU SỐ MÁY': ['UNIT SAVED', 'НОМЕР СОХРАНЁН', '编号已保存'],
@@ -226,6 +391,9 @@ function tr(s) {
   if (!t || LANG === 'vi') return s;
   return t[LANGS.indexOf(LANG) - 1] || s;
 }
+var HOME_URL = 'https://giaminhphan493-coder.github.io/bo-dam/';
+var QR_JS = 'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js';
+var JSQR_JS = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
 const S = {ra: new Map(), rxBars: 0, mIdx: 0, target: null,
   on: true, boot: false, menu: 0, k: 1, noNet: false,
   room: +(LS('bd.room') || 123), lvl: +(LS('bd.lvl') || 7), beep: LS('bd.beep') !== '0',
@@ -236,8 +404,11 @@ const S = {ra: new Map(), rxBars: 0, mIdx: 0, target: null,
   floor: null, press: false, tx: false, fb: '', fs: '', dial: 0, ft: 0, dt: 0, tot: 0, scanT: 0
 };
 S.dial = S.room;
+S.lastPress = 0; S.kHold = 0; S.call = null; S.alarm = null; S.sosStart = 0; S.sosLeft = ''; S.sosHold = 0; S.sosT = 0; S.sentT = 0; S.callT = 0; S.tickT = 0; S.ringT = 0; S.sirenT = 0; S.alarmT = 0;
+S.mode = LS('bd.mode') || 'auto'; S.eff = 'net'; S.nearOn = false; S.shareLoc = LS('bd.share') === '1'; S.loc = null; S.locs = new Map(); S.locW = 0; S.mapT = 0; S.scanT = 0; S.camStream = null; S.mapZ = 16; S.camOn = false;
+S.joinPending = null; S.joinT = 0; S.qrFor = ''; S.qrCanvas = null; S.qrErr = false;
 S.unit = LS('bd.unit') || ''; if (S.unit) S.name = 'Máy ' + S.unit; S.ucs = new Set(); S.help = false; S.uPeer = null; S.uTimer = 0; S.uRetry = 0; S.uWarned = false; S.uDraft = 1; S.uPos = 0; S.uTouched = false;
-const me = () => (S.peer ? S.peer.id : '');
+const me = () => (S.peer ? S.peer.id : (S.nearOn ? '#near' : ''));
 const vol = () => S.lvl / 10;
 // Máy tìm đường (STUN) và máy trung gian (TURN): giúp nối được khi hai máy khác nhà mạng.
 // Muốn chắc chắn hơn: đăng ký TURN riêng (có bản miễn phí, có giới hạn) rồi thêm vào mảng này.
@@ -309,16 +480,13 @@ function startAll() {
   S.gOut.gain.value = vol();
   S.gOut.connect(S.ac.destination);
   setInterval(meterTick, 200);
-  S.micP = navigator.mediaDevices && navigator.mediaDevices.getUserMedia
-    ? navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}})
-        .then(st => { S.mic = st.getAudioTracks()[0]; S.mic.enabled = false; })
-        .catch(() => { S.mic = null; })
-    : Promise.resolve();
+  acquireMic();
   S.micP.then(() => { if (S.on) startRoom(); });
 }
 
 // ---------- Phòng và kết nối ----------
 function teardown() {
+  if (S.nearOn) nearStop();
   stopUnit();
   S.sess++;
   clearInterval(S.scanT); clearTimeout(S.tot); clearTimeout(S.dt);
@@ -334,6 +502,8 @@ function teardown() {
 }
 async function startRoom() {
   teardown();
+  if (effMode() === 'near') { S.eff = 'near'; return nearStart(); }
+  S.eff = 'net';
   const sess = S.sess;
   if (S.micP) await S.micP;
   if (!S.on || sess !== S.sess || typeof Peer === 'undefined') return show();
@@ -425,6 +595,8 @@ function attach(c) {
   c.on('close', () => {
     if (S.links.get(c.peer) === c) { S.links.delete(c.peer); S.names.delete(c.peer); }
     if (S.floor === c.peer) S.floor = null;
+    if (S.call && S.call.peer === c.peer) callPeerEnded(c.peer);
+    if (S.alarm && S.alarm.peer === c.peer) ackAlarm(false);
     show();
   });
   c.on('error', () => {});
@@ -432,6 +604,7 @@ function attach(c) {
 function sendAll(d) { S.links.forEach(c => { if (c.open) c.send(d); }); }
 function onData(c, d) {
   if (!d || typeof d !== 'object') return;
+  if (S.call && S.call.state === 'live' && d.t === 'tx') return;
   if (d.t === 'hi') S.names.set(c.peer, String(d.name || 'Máy').slice(0, 12));
   else if (d.t === 'tx') {
     const r = S.ra.get(c.peer);
@@ -444,7 +617,13 @@ function onData(c, d) {
       if (S.floor === c.peer) { S.floor = null; beep(TONE.roger); }
     }
   }
-  else if (d.t === 'sos') flash('KHẨN CẤP!', (S.names.get(c.peer) || tr('Có máy')) + ' ' + tr('gọi khẩn'), 'sos', 4000);
+  else if (d.t === 'sos') sosRecv(c.peer, String(d.name || '').slice(0, 12), String(d.unit || '').slice(0, 4));
+  else if (d.t === 'sosack') { S.help = false; S.ucs.forEach(u => { if (u.open) sendUnit(u); }); flash(S.names.get(c.peer) || tr('Máy'), tr('ĐÃ BIẾT'), null, 2000); }
+  else if (d.t === 'ring') callIn(c);
+  else if (d.t === 'ans') callAnswered(c.peer);
+  else if (d.t === 'dec') callDeclined(c.peer);
+  else if (d.t === 'end') callPeerEnded(c.peer);
+  else if (d.t === 'loc') S.locs.set(c.peer, {lat: +d.lat, lng: +d.lng, t: Date.now(), name: S.names.get(c.peer) || 'Máy'});
   show();
 }
 function stopTx() { S.tx = false; if (S.mic) S.mic.enabled = false; flash('KÊNH BẬN', 'Một máy khác đang nói', 'busy', 2000); }
@@ -515,20 +694,27 @@ function commitUnit() {
 }
 function testKey() {
   if (S.menu === 8) { S.uPos = (S.uPos + 1) % 3; return show(); }
+  if (S.menu === 9) { const Z = [14, 15, 16, 17]; S.mapZ = Z[(Z.indexOf(S.mapZ) + 1) % Z.length]; return show(); }
+  if (S.menu === 10) return shareLink(inviteUrl());
+  if (S.menu === 11) return S.camOn ? camStop() : camStart();
   testSpeaker();
 }
 // ---------- Nói ----------
 async function pttDown(e) {
   if (e) { if (e.button > 0) return; if (e.cancelable) e.preventDefault(); }
-  if (!S.on || S.boot || S.press || S.menu) return;
+  if (!S.on || S.boot || S.menu || S.call) return;
+  const dbl = Date.now() - S.lastPress < 350 && !!S.target;
+  S.lastPress = Date.now();
+  if (dbl) { S.lastPress = 0; if (S.press) pttUp(); return callStart(); }
+  if (S.press) return;
   S.press = true; $('ptt').classList.add('on');
   if (S.micP) await S.micP;
   if (!S.press) return;
   if (!S.links.size) return flash('CHƯA CÓ MÁY', 'Chưa thấy máy cùng phòng', 'deny');
-  if (!S.mic) return flash('KHÔNG CÓ MICRO', 'Cho phép micro rồi thử lại', 'deny', 2600);
+  if (!S.mic && !S.nearOn) return flash('KHÔNG CÓ MICRO', 'Cho phép micro rồi thử lại', 'deny', 2600);
   if (S.floor) return flash('KÊNH BẬN', 'Chờ người kia nói xong', 'busy');
   const tgt = S.target && S.links.has(S.target) ? S.target : null;
-  S.tx = true; S.floor = me(); S.mic.enabled = true;
+  S.tx = true; S.floor = me(); if (S.mic) S.mic.enabled = true; nearMic(true, tgt);
   sendAll({t: 'tx', on: true, to: tgt});
   beep(TONE.start);
   S.tot = setTimeout(() => { flash('HẾT GIỜ NÓI', 'Nhấn lại để nói tiếp', null, 2000); pttUp(); }, TOT);
@@ -538,7 +724,7 @@ function pttUp() {
   if (!S.press) return;
   S.press = false; $('ptt').classList.remove('on'); clearTimeout(S.tot);
   if (S.tx) {
-    S.tx = false; if (S.mic) S.mic.enabled = false;
+    S.tx = false; if (S.mic) S.mic.enabled = false; nearMic(false);
     sendAll({t: 'tx', on: false});
     if (S.floor === me()) S.floor = null;
     beep(TONE.roger);
@@ -569,12 +755,17 @@ function menuKey() {
 function tune(d) {
   if (!S.on || S.boot) return;
   if (S.menu) return adjust(d);
-  S.dial = clamp(S.dial + d, 1, 999);
-  flash(tr('DÒ PHÒNG') + ' ' + S.dial, 'Thả núm để vào phòng', null, 900);
-  clearTimeout(S.dt);
-  S.dt = setTimeout(() => setRoom(S.dial), 350);
+  if (S.roomMode) {                                  // đang giữ núm: dò phòng
+    S.dial = clamp(S.dial + d, 1, 999);
+    flash(tr('DÒ PHÒNG') + ' ' + S.dial, 'Thả núm để vào phòng', null, 900);
+    return;
+  }
+  S.lvl = clamp(S.lvl + d, 0, 10); LS('bd.lvl', S.lvl); applyVol();   // mặc định: núm chỉnh âm lượng
+  flash('VOL', '='.repeat(S.lvl) + '-'.repeat(10 - S.lvl), null, 900);
 }
 function adjust(d) {
+  if (S.menu === 9) { S.shareLoc = !S.shareLoc; LS('bd.share', S.shareLoc ? '1' : '0'); if (S.shareLoc) startLoc(); return show(); }
+  if (S.menu === 12) { const M = ['auto', 'net', 'near']; S.mode = M[(M.indexOf(S.mode) + (d > 0 ? 1 : 2) + 3) % 3]; LS('bd.mode', S.mode); return applyMode(); }
   if (S.menu === 8) {
     const dg = [Math.floor(S.uDraft / 100) % 10, Math.floor(S.uDraft / 10) % 10, S.uDraft % 10];
     dg[S.uPos] = ((dg[S.uPos] + d) % 10 + 10) % 10;
@@ -637,6 +828,10 @@ function show() {
       big = String(S.uDraft).padStart(3, '0').split('').map((x, i) => i === S.uPos ? '[' + x + ']' : x).join(' ');
       sub = tr('Xoay núm · THỬ LOA đổi chữ số');
     }
+    else if (S.menu === 9) { big = tr(S.shareLoc ? 'BẬT' : 'TẮT'); sub = tr('Chia sẻ vị trí · THỬ LOA mở bản đồ'); }
+    else if (S.menu === 10) { big = tr('MỜI BẠN'); sub = tr('THỬ LOA hiện mã QR'); }
+    else if (S.menu === 11) { big = tr('QUÉT MÃ'); sub = tr('THỬ LOA mở camera'); }
+    else if (S.menu === 12) { big = tr(modeName(S.mode)); sub = tr('Xoay núm đổi chế độ'); }
     else {
       big = S.menu === 1 ? String(S.room) : S.menu === 2 ? S.lvl + '/10' : (S.beep ? tr('BẬT') : tr('TẮT'));
       sub = tr('Xoay núm · CÀI ĐẶT để tiếp');
@@ -644,10 +839,20 @@ function show() {
   } else if (S.on) {
     const tgt = S.target && S.links.has(S.target) ? S.target : null;
     if (S.boot) { big = tr('KHỞI ĐỘNG…'); sub = tr('Vui lòng chờ'); }
+    else if (S.sosStart) { t1 = S.unit ? tr('SỐ MÁY') + ' ' + S.unit : tr('BÁO KHẨN'); big = tr('BÁO KHẨN') + ' ' + S.sosLeft; sub = tr('Giữ nút đỏ 3 giây'); }
+    else if (S.alarm) { t1 = S.alarm.unit ? tr('SỐ MÁY') + ' ' + S.alarm.unit : tr('KHẨN CẤP'); big = tr('KHẨN CẤP'); sub = S.alarm.name + ' ' + tr('gọi khẩn'); }
+    else if (S.call) {
+      const cl = S.call;
+      if (cl.state === 'in') { big = tr('CÓ CUỘC GỌI'); sub = cl.name; }
+      else if (cl.state === 'out') { big = tr('ĐANG GỌI'); sub = cl.name + ' · ' + tr('Chờ bắt máy…'); }
+      else { big = tr('ĐANG GỌI'); sub = cl.name + ' ' + fmtT(Date.now() - cl.since) + (cl.muted ? ' · ' + tr('Tắt tiếng') : ''); }
+    }
+    else if (S.sentT && Date.now() - S.sentT < 3000) { t1 = S.unit ? tr('SỐ MÁY') + ' ' + S.unit : tr('BÁO KHẨN'); big = tr('ĐÃ BÁO KHẨN'); sub = tr('Các máy trong phòng đã được báo'); }
+    else if (S.joinPending) { big = tr('VÀO PHÒNG') + ' ' + S.joinPending.room + '?'; sub = tr('THỬ LOA: vào · NGUỒN: huỷ'); }
     else if (S.fb) { big = S.fb; sub = S.fs; }
     else if (S.noNet || typeof Peer === 'undefined') { big = tr('KHÔNG CÓ MẠNG'); sub = tr('Cần internet để tìm máy'); }
     else if (S.ac && S.ac.state !== 'running' && S.links.size) { big = tr('CHẠM ĐỂ BẬT LOA'); sub = tr('Chạm màn hình để nghe'); }
-    else if (S.tx) { big = tr('ĐANG NÓI'); sub = tr('Nhả nút để nghe'); }
+    else if (S.tx) { big = tr('ĐANG PHÁT'); sub = tr('Nhả nút để nghe'); }
     else if (S.floor) {
       big = tr('ĐANG NHẬN');
       sub = (S.names.get(S.floor) || tr('Có người')) + ' ' + tr('đang nói') + '  [' + '='.repeat(S.rxBars) + ' '.repeat(5 - S.rxBars) + ']';
@@ -659,6 +864,7 @@ function show() {
   $('big').textContent = big; $('big').style.fontSize = big.length > 12 ? '30px' : '';
   $('sub').textContent = sub;
   if (window.Android) { try { Android.status(t1 + ' · ' + t2); } catch (e) {} }
+  uiFx();
 }
 function testSpeaker() {
   startAll();
@@ -672,24 +878,464 @@ function testSpeaker() {
   }
   setTimeout(() => flash('THỬ LOA XONG', 'Không nghe thì tăng âm lượng', null, 2200), 2700);
 }
-function sos() {
-  startAll();
+// ---------- Ở gần (không cần internet) và chế độ mạng ----------
+function nearOk() { return !!(window.Android && Android.nbStart); }
+function effMode() {
+  if (!nearOk()) return 'net';
+  if (S.mode === 'near') return 'near';
+  if (S.mode === 'auto' && navigator.onLine === false) return 'near';
+  return 'net';
+}
+function modeName(m) { return m === 'near' ? 'Ở GẦN' : m === 'net' ? 'INTERNET' : 'TỰ ĐỘNG'; }
+function applyMode() { if (S.on) startRoom(); else show(); }
+function acquireMic() {
+  if (effMode() === 'near') { S.mic = null; S.micP = Promise.resolve(); return; }
+  S.micP = navigator.mediaDevices && navigator.mediaDevices.getUserMedia
+    ? navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}})
+        .then(st => { S.mic = st.getAudioTracks()[0]; S.mic.enabled = false; })
+        .catch(() => { S.mic = null; })
+    : Promise.resolve();
+}
+// Kết nối ảo: mọi tin nhắn đi qua cầu nối APK, nên logic cũ (nói, gọi, SOS, vị trí) dùng lại được
+function vconn(id) {
+  return {peer: id, open: true, send(d) { try { Android.nbSend(id, JSON.stringify(d)); } catch (e) {} }, close() {}};
+}
+function nearStart() {
+  S.nearOn = true;
+  if (S.mic) { try { S.mic.stop(); } catch (e) {} }
+  S.mic = null;
+  try { Android.nbStart(String(S.room), S.name); }
+  catch (e) { flash('KHÔNG BẬT ĐƯỢC', 'Cần bản Android và quyền Bluetooth', 'deny', 2600); }
+  show();
+}
+function nearStop() {
+  S.nearOn = false;
+  try { Android.nbStop(); } catch (e) {}
+  S.links.clear(); S.names.clear(); S.floor = null;
+  if (S.call) { ringLoop(false); clearTimeout(S.callT); clearInterval(S.tickT); S.tickT = 0; S.call = null; }
+  if (S.alarm) { clearTimeout(S.alarmT); siren(false); S.alarm = null; }
+  acquireMic();
+}
+function nearMic(on, target) {
+  if (!S.nearOn) return;
+  try { Android.nbMic(!!on, target || ''); } catch (e) {}
+}
+// APK gọi các hàm này khi có máy gần kết nối, ngắt, hoặc gửi tin
+window.__nb = {
+  up(id, name) {
+    if (!S.nearOn) return;
+    const c = vconn(id);
+    S.links.set(id, c); S.names.set(id, String(name || 'Máy').slice(0, 12));
+    c.send({t: 'hi', name: S.name});
+    show();
+  },
+  down(id) {
+    S.links.delete(id); S.names.delete(id);
+    if (S.floor === id) S.floor = null;
+    if (S.call && S.call.peer === id) callPeerEnded(id);
+    if (S.alarm && S.alarm.peer === id) ackAlarm(false);
+    show();
+  },
+  msg(id, d) { const c = S.links.get(id); if (c && d && typeof d === 'object') onData(c, d); },
+  err(t) { flash('Ở GẦN', String(t || 'Lỗi'), 'deny', 2600); }
+};
+// ---------- Báo khẩn: giữ nút đỏ 3 giây ----------
+function sosDown(e) {
+  if (e && e.cancelable) e.preventDefault();
   if (!S.on || S.boot) return;
-  S.help = !S.help;
+  startAll();
+  if (S.alarm) return ackAlarm(true);
+  if (S.sosStart) return;
+  S.sosStart = Date.now(); S.sosLeft = 3;
+  clearInterval(S.sosT);
+  S.sosT = setInterval(() => {
+    const left = 3 - Math.floor((Date.now() - S.sosStart) / 1000);
+    S.sosLeft = left > 0 ? left : '';
+    show();
+  }, 200);
+  clearTimeout(S.sosHold);
+  S.sosHold = setTimeout(sosFire, 3000);
+  show();
+}
+function sosUp() {
+  if (!S.sosStart) return;
+  S.sosStart = 0; S.sosLeft = '';
+  clearTimeout(S.sosHold); clearInterval(S.sosT); S.sosT = 0;
+  show();
+}
+function sosFire() {
+  clearInterval(S.sosT); S.sosT = 0;
+  S.sosStart = 0; S.sosLeft = '';
+  S.help = true;                                 // cờ cho quản trị: tắt khi có máy bấm ĐÃ BIẾT
   S.ucs.forEach(c => { if (c.open) sendUnit(c); });
-  if (!S.help) return flash('ĐÃ TẮT KHẨN CẤP', 'Máy không còn cần hỗ trợ', null, 2000);
   if (!S.links.size) return flash('CHƯA CÓ MÁY', 'Không có máy nào trong phòng', 'deny');
-  sendAll({t: 'sos'});
-  flash('ĐÃ GỬI KHẨN CẤP', 'Các máy trong phòng đã được báo', 'sos', 3000);
+  sendAll({t: 'sos', name: S.name, unit: S.unit});
+  S.sentT = Date.now(); setTimeout(show, 3100);
+  beep(TONE.sos, true);
+  show();
+}
+function sosRecv(id, name, unit) {
+  S.alarm = {peer: id, name: name || S.names.get(id) || tr('Máy'), unit: unit || ''};
+  clearTimeout(S.alarmT); S.alarmT = setTimeout(() => ackAlarm(false), 60000);
+  siren(true); show();
+}
+function ackAlarm(notify) {
+  if (!S.alarm) return;
+  const id = S.alarm.peer;
+  clearTimeout(S.alarmT); siren(false);
+  S.alarm = null;
+  if (notify) { const c = S.links.get(id); try { if (c && c.open) c.send({t: 'sosack'}); } catch (e) {} }
+  show();
+}
+function siren(on) {
+  clearInterval(S.sirenT); S.sirenT = 0;
+  if (on) S.sirenT = setInterval(() => beep([[700, 380], [1000, 380]], true), 800);
+}
+// ---------- Gọi 2 chiều ----------
+function fmtT(ms) { const t = Math.floor(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+function ringLoop(on) {
+  clearInterval(S.ringT); S.ringT = 0;
+  if (on) S.ringT = setInterval(() => beep([[880, 260], [0, 160], [880, 260]], true), 1200);
+}
+function callIn(c) {
+  if (S.call || S.tx || S.alarm) { try { c.send({t: 'dec'}); } catch (e) {} return; }
+  S.call = {peer: c.peer, name: S.names.get(c.peer) || tr('Máy'), state: 'in', since: 0, muted: false, loud: false};
+  ringLoop(true); show();
+}
+function callStart() {
+  if (!S.on || S.boot || S.call) return;
+  const tgt = S.target && S.links.has(S.target) ? S.target : null;
+  if (!tgt) return flash('CHỌN MÁY', 'Chọn máy NÓI VỚI trước', 'deny', 2600);
+  if (S.tx || S.press) pttUp();
+  try { S.links.get(tgt).send({t: 'ring'}); } catch (e) {}
+  S.call = {peer: tgt, name: S.names.get(tgt) || tr('Máy'), state: 'out', since: 0, muted: false, loud: false};
+  clearTimeout(S.callT);
+  S.callT = setTimeout(() => { if (S.call && S.call.state === 'out') { callEnd(true); flash('KHÔNG AI NGHE', '', 'deny', 2200); } }, 30000);
+  show();
+}
+function callAccept() {
+  if (!S.call || S.call.state !== 'in') return;
+  ringLoop(false);
+  const c = S.links.get(S.call.peer);
+  try { if (c && c.open) c.send({t: 'ans'}); } catch (e) {}
+  callLive();
+}
+function callDecline() {
+  if (!S.call || S.call.state !== 'in') return;
+  ringLoop(false);
+  const c = S.links.get(S.call.peer);
+  try { if (c && c.open) c.send({t: 'dec'}); } catch (e) {}
+  S.call = null; show();
+}
+function callAnswered(id) {
+  if (!S.call || S.call.state !== 'out' || S.call.peer !== id) return;
+  clearTimeout(S.callT);
+  callLive();
+}
+function callDeclined(id) {
+  if (!S.call || S.call.peer !== id) return;
+  clearTimeout(S.callT); S.call = null;
+  flash('BỊ TỪ CHỐI', '', 'deny', 2200);
+}
+function callPeerEnded(id) {
+  if (!S.call || S.call.peer !== id) return;
+  clearTimeout(S.callT); ringLoop(false);
+  S.call = null; restoreGains(); applyVol();
+  flash('KẾT THÚC CUỘC GỌI', '', null, 2000);
+}
+function callLive() {
+  if (!S.call) return;
+  S.call.state = 'live'; S.call.since = Date.now();
+  if (S.mic) S.mic.enabled = !S.call.muted;
+  nearMic(!S.call.muted, S.call.peer);
+  S.ra.forEach((r, id) => { r.g.gain.value = id === S.call.peer ? 1 : 0; });
+  clearInterval(S.tickT); S.tickT = setInterval(show, 1000);
+  show();
+}
+function restoreGains() { S.ra.forEach(r => { r.g.gain.value = 1; }); }
+function callEnd(notify) {
+  if (!S.call) return;
+  const c = S.links.get(S.call.peer);
+  if (notify && c && c.open) { try { c.send({t: 'end'}); } catch (e) {} }
+  ringLoop(false); clearTimeout(S.callT); clearInterval(S.tickT); S.tickT = 0;
+  S.call = null;
+  if (S.mic && !S.tx) S.mic.enabled = false;
+  nearMic(false);
+  restoreGains(); applyVol();
+  show();
+}
+function callMute() {
+  if (!S.call || S.call.state !== 'live' || (!S.mic && !S.nearOn)) return;
+  S.call.muted = !S.call.muted; if (S.mic) S.mic.enabled = !S.call.muted; nearMic(!S.call.muted, S.call.peer); show();
+}
+function callLoud() {
+  if (!S.call || S.call.state !== 'live' || !S.gOut) return;
+  S.call.loud = !S.call.loud;
+  S.gOut.gain.value = S.call.loud ? Math.min(1, vol() * 1.8) : vol();
+  show();
+}
+// Hiệu ứng: sóng trên ăng-ten, nút trả lời, phím, nút nói
+function uiFx() {
+  const inCall = !!(S.call && S.call.state === 'live');
+  $('callbar').className = 'a callbar' + (S.call && S.call.state === 'in' ? ' on in' : S.alarm ? ' on ack' : '');
+  $('cbNo').textContent = tr('Từ chối'); $('cbYes').textContent = tr('Nghe'); $('cbAck').textContent = tr('ĐÃ BIẾT');
+  $('ptt').classList.toggle('hide', !!S.call);
+  const lab = id => ($(id) ? $(id).querySelector('span') : null);
+  if (lab('kPw')) lab('kPw').textContent = inCall ? (S.call.muted ? tr('Bật tiếng') : tr('Tắt tiếng')) : tr('NGUỒN');
+  if (lab('kSet')) lab('kSet').textContent = inCall ? tr('Loa ngoài') : tr('CÀI ĐẶT');
+  if (lab('kTest')) lab('kTest').textContent = inCall ? tr('Kết thúc') : tr('THỬ LOA');
+  document.body.classList.toggle('alarm', !!S.alarm && S.on);
+  $('wifi').textContent = (navigator.connection && navigator.connection.type === 'wifi') ? 'WI-FI' : '5G';
+  lcdRender();
 }
 
+
 // ---------- Núm dò phòng: kéo ngang để xoay ----------
+// ---------- Bản đồ, mời bạn bằng QR, quét mã ----------
+function escH(s) { return String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]); }
+function haversine(a, b) {
+  const R = 6371000, t = x => x * Math.PI / 180;
+  const dLa = t(b.lat - a.lat), dLo = t(b.lng - a.lng);
+  const h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function bearing(a, b) {
+  const t = x => x * Math.PI / 180;
+  const y = Math.sin(t(b.lng - a.lng)) * Math.cos(t(b.lat));
+  const x = Math.cos(t(a.lat)) * Math.sin(t(b.lat)) - Math.sin(t(a.lat)) * Math.cos(t(b.lat)) * Math.cos(t(b.lng - a.lng));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function fmtDist(m) { return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1) + ' km'; }
+function startLoc() {
+  if (S.locW || !navigator.geolocation) return;
+  S.locW = navigator.geolocation.watchPosition(p => { S.loc = {lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now()}; if (S.menu === 9) show(); }, () => {}, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000});
+}
+function shareLocTick() { if (S.shareLoc && S.loc) sendAll({t: 'loc', lat: S.loc.lat, lng: S.loc.lng}); }
+// ---------- Bản đồ, mời bạn, quét mã: hiển thị trên màn hình LCD (LCD mở rộng khi cần) ----------
+var GMAPS_KEY = '';                  // dán khoá Google Maps API vào đây; để trống sẽ dùng OpenStreetMap
+var TILE_PX = 256;
+var tileImgs = {}, gMap = null, gMarkers = [], scanCv = null;
+function loadScript(src) {
+  return new Promise((ok, bad) => {
+    if (window.__loaded && window.__loaded[src]) return ok();
+    const sc = document.createElement('script');
+    sc.src = src;
+    sc.onload = () => { window.__loaded = window.__loaded || {}; window.__loaded[src] = 1; ok(); };
+    sc.onerror = () => bad(new Error('khong tai duoc'));
+    document.head.appendChild(sc);
+  });
+}
+function inviteUrl() { return (location.protocol === 'file:' ? HOME_URL : location.origin + location.pathname) + '?room=' + S.room; }
+function shareLink(url) {
+  if (navigator.share) return navigator.share({title: 'Bộ đàm', text: 'Vào phòng ' + S.room, url: url}).catch(() => {});
+  if (navigator.clipboard) return navigator.clipboard.writeText(url).then(() => flash('ĐÃ SAO CHÉP', url, null, 1800)).catch(() => {});
+  flash('ĐÃ SAO CHÉP', url, null, 1800);
+}
+function worldPx(lat, lng, z) {
+  const s = Math.pow(2, z) * TILE_PX;
+  const la = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
+  return {x: (lng + 180) / 360 * s, y: (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * s};
+}
+function mapItems() {
+  return S.loc ? [...S.locs.values()].map(v => ({name: String(v.name), lat: v.lat, lng: v.lng, d: haversine(S.loc, v)})) : [];
+}
+// Bản đồ OpenStreetMap vẽ thẳng lên canvas LCD (dùng khi chưa có khoá Google Maps)
+// Thu nho ban do de tat ca may chia se deu nam trong khung hinh
+var MAP_BOX = {w: 362, h: 88};   // vung ban do nam giua dong tren va dong duoi cua LCD
+var MAP_BOX = {w: 362, h: 88};   // vung ban do nam giua dong tren va dong duoi cua LCD
+function viewZoom() {
+  let z = S.mapZ;
+  if (!S.loc) return z;
+  const fitsX = zz => mapItems().every(i => {
+    const a = worldPx(i.lat, i.lng, zz), b = worldPx(S.loc.lat, S.loc.lng, zz);
+    return Math.abs(a.x - b.x) <= MAP_BOX.w / 2 - 14;
+  });
+  while (z > 14 && !fitsX(z)) z--;
+  return z;
+}
+function mapFooter() {
+  if (!S.loc) return tr('Đang lấy vị trí của bạn…');
+  const items = mapItems();
+  return items.length ? items.slice(0, 3).map(i => i.name + ' ' + fmtDist(i.d)).join(' · ') : tr('Chưa có máy nào chia sẻ vị trí');
+}
+// Bản đồ OpenStreetMap vẽ thẳng lên canvas LCD (dùng khi chưa có khoá Google Maps)
+function lcdMapOsm(g) {
+  const W = MAP_BOX.w, H = MAP_BOX.h, z = viewZoom();
+  const c = worldPx(S.loc ? S.loc.lat : 21.03, S.loc ? S.loc.lng : 105.85, z);
+  const x0 = c.x - W / 2, y0 = c.y - H / 2;
+  g.fillStyle = '#dfe9c4'; g.fillRect(0, 0, W, H);
+  for (let tx = Math.floor(x0 / TILE_PX); tx <= Math.floor((x0 + W) / TILE_PX); tx++) {
+    for (let ty = Math.floor(y0 / TILE_PX); ty <= Math.floor((y0 + H) / TILE_PX); ty++) {
+      const key = z + '/' + tx + '/' + ty;
+      let im = tileImgs[key];
+      if (!im) {
+        im = tileImgs[key] = new Image();
+        im.onload = () => lcdRender();
+        im.src = 'https://tile.openstreetmap.org/' + z + '/' + tx + '/' + ty + '.png';
+      }
+      if (im.complete && im.naturalWidth) g.drawImage(im, tx * TILE_PX - x0, ty * TILE_PX - y0);
+    }
+  }
+  const cx = W / 2, cy = H / 2, hw = W / 2 - 12, hh = H / 2 - 10;
+  const mark = (p, color, label) => {
+    let x = p.x - x0, y = p.y - y0;
+    const k = Math.max(Math.abs(x - cx) / hw, Math.abs(y - cy) / hh, 1);
+    const off = k > 1;
+    x = cx + (x - cx) / k; y = cy + (y - cy) / k;
+    g.beginPath(); g.arc(x, y, 5, 0, 2 * Math.PI);
+    if (off) { g.lineWidth = 2; g.strokeStyle = color; g.stroke(); }
+    else { g.fillStyle = color; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); }
+    g.font = '700 12px sans-serif'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)';
+    const tw = g.measureText(String(label)).width;
+    const lx = x + 8 + tw > W - 2 ? x - 8 - tw : x + 8;
+    const ly = y < 14 ? y + 14 : (y > H - 8 ? y - 2 : y + 4);
+    g.strokeText(String(label), lx, ly); g.fillStyle = '#fff'; g.fillText(String(label), lx, ly);
+  };
+  if (S.loc) mark(worldPx(S.loc.lat, S.loc.lng, z), '#0a84ff', tr('Tôi'));
+  mapItems().forEach(i => mark(worldPx(i.lat, i.lng, z), '#ffb55a', i.name));
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(W - 84, H - 13, 84, 13);
+  g.fillStyle = '#fff'; g.font = '9px sans-serif'; g.fillText('© OpenStreetMap', W - 80, H - 3);
+}
+// Bản đồ Google Maps (cần GMAPS_KEY): vẽ trong khung #lcdMap, đánh dấu từng máy
+function gmapFrame() {
+  const box = $('lcdMap');
+  if (!(window.google && google.maps)) {
+    if (!S.gmapLoading) {
+      S.gmapLoading = true;
+      loadScript('https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(GMAPS_KEY))
+        .then(() => { S.gmapLoading = false; if (!(window.google && google.maps)) S.gfail = true; lcdRender(); })
+        .catch(() => { S.gmapLoading = false; S.gfail = true; lcdRender(); });
+    }
+    return;
+  }
+  const center = S.loc ? {lat: S.loc.lat, lng: S.loc.lng} : {lat: 21.03, lng: 105.85};
+  if (!gMap) gMap = new google.maps.Map(box, {center: center, zoom: viewZoom(), disableDefaultUI: true, gestureHandling: 'none'});
+  google.maps.event.trigger(gMap, 'resize');
+  gMap.setZoom(viewZoom()); gMap.setCenter(center);
+  gMarkers.forEach(m => m.setMap(null)); gMarkers = [];
+  if (S.loc) gMarkers.push(new google.maps.Marker({position: center, map: gMap, label: tr('Tôi')}));
+  mapItems().forEach(i => gMarkers.push(new google.maps.Marker({position: {lat: i.lat, lng: i.lng}, map: gMap, label: i.name})));
+}
+// Quyết định hiển thị trên LCD theo menu: 9 = bản đồ, 10 = mời bạn (QR), 11 khi bật = camera
+function lcdRender() {
+  const lcd = $('lcd'); if (!lcd) return;
+  const on = S.on && !S.boot && !S.joinPending;
+  if ((S.menu !== 11 || !on) && (S.camOn || S.camStream)) { S.camOn = false; stopScanner(); }
+  const mode = !on ? null : S.menu === 9 ? 'map' : S.menu === 10 ? 'qr' : (S.menu === 11 && S.camOn) ? 'cam' : null;
+  const useG = mode === 'map' && !!GMAPS_KEY && !S.gfail;
+  lcd.classList.toggle('canvas', mode === 'qr');
+  lcd.classList.toggle('map', mode === 'map');
+  lcd.classList.toggle('cam', mode === 'cam');
+  lcd.classList.toggle('gmap', useG);
+  if (!mode) return;
+  const cv = $('lcdCv'); if (!cv) return;
+  if (mode === 'map') {
+    startLoc();
+    $('rTop').textContent = tr('BẠN Ở ĐÂU?');
+    $('cnt').textContent = tr(S.shareLoc ? 'CHIA SẺ BẬT' : 'CHIA SẺ TẮT');
+    $('sub').textContent = mapFooter();
+    if (cv.width !== MAP_BOX.w || cv.height !== MAP_BOX.h) { cv.width = MAP_BOX.w; cv.height = MAP_BOX.h; }
+    return useG ? gmapFrame() : lcdMapOsm(cv.getContext('2d'));
+  }
+  if (mode === 'qr') {
+    if (cv.width !== 382 || cv.height !== 156) { cv.width = 382; cv.height = 156; }
+    return lcdInvite(cv.getContext('2d'));
+  }
+}
+// Camera trên LCD: khung vuông ở giữa; quét ra mã phòng là vào phòng ngay
+async function camStart() {
+  if (S.camOn) return;
+  S.camOn = true; lcdRender();
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false});
+    if (!S.camOn) { if (st.getTracks) st.getTracks().forEach(t => t.stop()); return; }   // da roi menu trong luc cho quyen
+    S.camStream = st;
+    const v = $('lcdVid'); v.srcObject = st;
+    await v.play();
+    await loadScript(JSQR_JS);
+    if (!S.camOn) return stopScanner();
+    clearInterval(S.scanT); S.scanT = setInterval(scanTick, 250);
+  } catch (e) {
+    if (!S.camOn) return;
+    S.camOn = false; stopScanner(); lcdRender();
+    flash('KHÔNG MỞ ĐƯỢC CAMERA', 'Cho phép camera rồi thử lại', null, 2600);
+  }
+}
+function camStop() { S.camOn = false; stopScanner(); lcdRender(); }
+function stopScanner() {
+  clearInterval(S.scanT); S.scanT = 0;
+  if (S.camStream) { if (S.camStream.getTracks) S.camStream.getTracks().forEach(t => t.stop()); S.camStream = null; }
+}
+function scanTick() {
+  const v = $('lcdVid');
+  if (!S.camOn || !v || !v.videoWidth || typeof jsQR !== 'function') return;
+  if (!scanCv) scanCv = document.createElement('canvas');
+  scanCv.width = v.videoWidth; scanCv.height = v.videoHeight;
+  const g = scanCv.getContext('2d'); g.drawImage(v, 0, 0);
+  const img = g.getImageData(0, 0, scanCv.width, scanCv.height);
+  const r = jsQR(img.data, img.width, img.height);
+  if (!r || !r.data) return;
+  const m = /[?&]room=(\d{1,3})/.exec(r.data) || /^\s*(\d{1,3})\s*$/.exec(r.data);
+  if (m) showJoin(+m[1]);
+}
+// Quét xong hoặc mở link mời: vào phòng ngay, không hỏi thêm
+function showJoin(n) {
+  n = clamp(n, 1, 999);
+  camStop();
+  S.menu = 0;
+  clearTimeout(S.joinT); S.joinPending = null;
+  setRoom(n);
+  flash('ĐÃ VÀO PHÒNG', 'Phòng ' + n, null, 1800);
+}
+function lcdInvite(g) {
+  const INK = '#0f1d07', url = inviteUrl();
+  if (S.qrFor !== url) { S.qrFor = url; S.qrCanvas = null; S.qrErr = false; makeQr(url); }
+  g.fillStyle = INK;
+  if (S.qrCanvas) g.drawImage(S.qrCanvas, 14, 16, 124, 124);
+  else { g.font = '12px BDMono, monospace'; g.fillText(tr(S.qrErr ? 'Cần mạng để tạo QR' : 'Đang tạo mã QR…'), 18, 80); }
+  g.font = '700 16px BDMono, monospace';
+  g.fillText(tr('MỜI BẠN'), 150, 46);
+  g.font = '700 30px BDSans, sans-serif';
+  g.fillText(tr('PHÒNG') + ' ' + S.room, 150, 88);
+  g.font = '12px BDMono, monospace';
+  g.fillText(tr('Quét mã để vào phòng'), 150, 112);
+  g.fillText(tr('THỬ LOA gửi link'), 150, 132);
+}
+function makeQr(url) {
+  loadScript(QR_JS).then(() => {
+    const tmp = document.createElement('canvas');
+    QRCode.toCanvas(tmp, url, {width: 124, margin: 1, color: {dark: '#0f1d07ff', light: '#cdf56eff'}}, err => {
+      if (err || S.qrFor !== url) return;
+      S.qrCanvas = tmp; lcdRender();
+    });
+  }).catch(() => { if (S.qrFor === url) { S.qrErr = true; lcdRender(); } });
+}
+function joinAccept() {
+  if (!S.joinPending) return;
+  const n = S.joinPending.room;
+  clearTimeout(S.joinT); S.joinPending = null;
+  setRoom(n);
+  flash('ĐÃ VÀO PHÒNG', 'Phòng ' + n, null, 1800);
+}
+function joinCancel() { clearTimeout(S.joinT); S.joinPending = null; show(); }
+
+
 const knob = $('knob'), kPat = document.getElementById('kn'), kPtr = document.getElementById('kptr');
-let kx = null, kAcc = 0, kAng = 0;
-knob.addEventListener('pointerdown', e => { kx = e.clientX; kAcc = 0; knob.setPointerCapture(e.pointerId); });
+let kx = null, kAcc = 0, kAng = 0, kMoved = 0;
+knob.addEventListener('pointerdown', e => {
+  kx = e.clientX; kAcc = 0; kMoved = 0; knob.setPointerCapture(e.pointerId);
+  clearTimeout(S.kHold);
+  S.kHold = setTimeout(() => {                       // giữ núm 0,6 giây: vào chế độ dò phòng
+    if (kx !== null && kMoved < 8 && S.on && !S.menu && !S.boot) {
+      S.roomMode = true; S.dial = S.room;
+      flash('DÒ PHÒNG', 'Xoay núm, thả ra để vào phòng', null, 1400);
+    }
+  }, 600);
+});
 knob.addEventListener('pointermove', e => {
   if (kx === null) return;
   const dx = e.clientX - kx; kx = e.clientX;
+  kMoved += Math.abs(dx); if (kMoved >= 8) clearTimeout(S.kHold);
   kAng = clamp(kAng + dx * 1.2, -150, 150);
   kPat.setAttribute('patternTransform', 'translate(' + (kAng * 1.6).toFixed(1) + ' 0)');   // vân dọc chạy theo núm
   void 0; // kim luôn thẳng đứng, vòng xoay thể hiện bằng vân núm                     // kim trắng xoay theo
@@ -698,9 +1344,40 @@ knob.addEventListener('pointermove', e => {
   while (kAcc >= step) { kAcc -= step; tune(1); }
   while (kAcc <= -step) { kAcc += step; tune(-1); }
 });
-const endKnob = () => { kx = null; };
+const endKnob = () => {
+  kx = null; clearTimeout(S.kHold);
+  if (S.roomMode) { S.roomMode = false; setRoom(S.dial); }   // thả núm: vào phòng vừa dò
+};
 knob.addEventListener('pointerup', endKnob);
 knob.addEventListener('pointercancel', endKnob);
+
+// Hiệu ứng chạm: vòng sáng lan ra tại chỗ chạm
+document.addEventListener('pointerdown', e => {
+  const art = $('art'), r = art.getBoundingClientRect(), sc = r.width / 720;
+  if (!sc || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  const d = document.createElement('div');
+  d.className = 'rip';
+  d.style.left = ((e.clientX - r.left) / sc) + 'px';
+  d.style.top = ((e.clientY - r.top) / sc) + 'px';
+  art.appendChild(d);
+  setTimeout(() => d.remove(), 650);
+}, true);
+// Tai nghe Bluetooth: hiện biểu tượng khi máy nhận ra loa/tai nghe Bluetooth
+async function checkAudioOut() {
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    const list = await navigator.mediaDevices.enumerateDevices();
+    const bt = list.some(d => d.kind === 'audiooutput' && /bluetooth|headset|headphone|earbud|buds|airpods|tai nghe/i.test(d.label || ''));
+    $('hp').classList.toggle('on', bt);
+  } catch (e) {}
+}
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', checkAudioOut);
+checkAudioOut();
+setInterval(shareLocTick, 10000);
+setInterval(lcdRender, 1000);
+addEventListener('online', applyMode);
+addEventListener('offline', applyMode);
+const _rq = /[?&]room=(\d{1,3})/.exec(location.search || ''); if (_rq) setTimeout(() => showJoin(+_rq[1]), 1500);
 
 // ---------- Sự kiện ----------
 addEventListener('pointerdown', () => {
@@ -719,10 +1396,17 @@ addEventListener('keydown', e => {
   else if (e.code === 'ArrowLeft') tune(-1);
 });
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); pttUp(); } });
-$('kPw').onclick = power;
-$('kSet').onclick = menuKey;
-$('kTest').onclick = testKey;
-$('sos').onclick = sos;
+$('kPw').onclick = () => (S.call && S.call.state === 'live' ? callMute() : (S.joinPending ? joinCancel() : power()));
+$('kSet').onclick = () => (S.call && S.call.state === 'live' ? callLoud() : menuKey());
+$('kTest').onclick = () => (S.call && S.call.state === 'live' ? callEnd(true) : (S.joinPending ? joinAccept() : testKey()));
+$('sos').addEventListener('pointerdown', sosDown);
+$('sos').addEventListener('pointerup', sosUp);
+$('sos').addEventListener('pointercancel', sosUp);
+$('sos').addEventListener('pointerleave', sosUp);
+$('cbNo').onclick = callDecline;
+$('cbYes').onclick = callAccept;
+$('cbAck').onclick = () => ackAlarm(true);
+
 
 // ---------- Vẽ các rãnh gân và lỗ thoát âm ----------
 const dev = $('dev'), NS = 'http://www.w3.org/2000/svg';
