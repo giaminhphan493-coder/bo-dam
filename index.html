@@ -34,14 +34,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .lcd.canvas .big,.lcd.canvas .sub{display:none}
 .lcd.canvas .r1,.lcd.cam .r1{display:none}
 .lcd-map,.lcd-vid,.lcd-sq{display:none;position:absolute;left:0;top:0;width:382px;height:156px}
-.lcd-map{left:10px;top:36px;width:362px;height:88px}
+
 .lcd.map #lcdCv{display:block;left:10px;top:36px;width:362px;height:88px}
 .lcd.map .big{display:none}
 .lcd.cam{overflow:hidden}
 .lcd-vid{background:#000}
 .lcd.cam.wait .sub{display:block;color:#cdf56e;text-shadow:0 1px 2px #000}
-.lcd.gmap .lcd-map{display:block}
-.lcd.gmap #lcdCv{display:none}
+.lcd-lbl{display:none;position:absolute;left:12px;top:38px;z-index:3;font:700 11px/14px monospace;color:#d6ffd0;background:rgba(0,0,0,.6);padding:0 4px;border-radius:3px;white-space:nowrap}
+.lcd.map .lcd-lbl{display:block}
+
+
 .lcd.cam .lcd-vid{display:block;object-fit:cover}
 .lcd.cam #lcdCv{display:none}
 .lcd.cam .big,.lcd.cam .sub{display:none}
@@ -158,7 +160,7 @@ body.alarm{background:#c4161f!important}
 <div class="a wifi" id="wifi">WIFI</div>
 <div class="a callbar" id="callbar"><button class="cb no" id="cbNo" type="button"></button><button class="cb yes" id="cbYes" type="button"></button><button class="cb ack" id="cbAck" type="button"></button></div>
 <div class="a" id="hp"><svg viewBox="0 0 72 72"><path d="M14 46V36a22 22 0 0 1 44 0v10" fill="none" stroke="#fff" stroke-width="6"/><rect x="8" y="40" width="14" height="22" rx="5" fill="#fff"/><rect x="50" y="40" width="14" height="22" rx="5" fill="#fff"/></svg></div>
-<div class="a lcd" id="lcd"><canvas id="lcdCv" width="382" height="156"></canvas><div class="r1"><span id="rTop"></span><span id="cnt"></span></div><div class="big" id="big"></div><div class="sub" id="sub"></div><div class="lcd-map" id="lcdMap"></div><video class="lcd-vid" id="lcdVid" playsinline muted autoplay poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><div class="lcd-sq" id="lcdSq"></div></div>
+<div class="a lcd" id="lcd"><canvas id="lcdCv" width="382" height="156"></canvas><div class="r1"><span id="rTop"></span><span id="cnt"></span></div><div class="big" id="big"></div><div class="sub" id="sub"></div><video class="lcd-vid" id="lcdVid" playsinline muted autoplay poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><div class="lcd-sq" id="lcdSq"></div><div class="lcd-lbl" id="lcdLbl"></div></div>
 <button class="a ptt" id="ptt" aria-label="Nhấn giữ để nói"><b>NHẤN GIỮ</b><small>ĐỂ NÓI</small></button>
 <button class="a key red" id="kPw" style="left:170px" aria-label="Nguồn"><svg viewBox="0 0 36 34"><path d="M18 4v11" stroke="#ff4a3a" stroke-width="3.4" stroke-linecap="round"/><path d="M10.5 10.6a12 12 0 1 0 15 0" fill="none" stroke="#ff4a3a" stroke-width="3.4" stroke-linecap="round"/></svg><span>NGUỒN</span></button>
 <button class="a key" id="kSet" style="left:302px;width:117px" aria-label="Cài đặt"><svg viewBox="0 0 36 34"><path d="M6 8h24M6 17h24M6 26h24" stroke="#f6f6f6" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="8" r="3.8" fill="#f6f6f6" stroke="#1c1c1c" stroke-width="1.5"/><circle cx="24" cy="17" r="3.8" fill="#f6f6f6" stroke="#1c1c1c" stroke-width="1.5"/><circle cx="16" cy="26" r="3.8" fill="#f6f6f6" stroke="#1c1c1c" stroke-width="1.5"/></svg><span>CÀI ĐẶT</span></button>
@@ -1453,6 +1455,9 @@ const LANGS = ['vi', 'en', 'ru', 'zh'];
 const LANG_NAME = {vi: 'Tiếng Việt', en: 'English', ru: 'Русский', zh: '中文'};
 let LANG = LS('bd.lang') || 'vi';
 const I18N = {
+  'VỆ TINH': ['SATELLITE', 'СПУТНИК', '卫星'],
+  'VỆ TINH: CẦN KHOÁ': ['SATELLITE: KEY NEEDED', 'СПУТНИК: НУЖЕН КЛЮЧ', '卫星：需要密钥'],
+
   'KHÔNG MỞ ĐƯỢC CAMERA': ['NO CAMERA', 'НЕТ КАМЕРЫ', '无法打开摄像头'],
   'Cho phép camera rồi thử lại': ['Allow camera and try again', 'Разрешите камеру и повторите', '请允许摄像头后重试'],
   'Đang lấy vị trí của bạn…': ['Getting your location…', 'Определяем позицию…', '正在获取您的位置…'],
@@ -1676,7 +1681,7 @@ const S = {ra: new Map(), rxBars: 0, mIdx: 0, target: null,
 };
 S.dial = S.room;
 S.lastPress = 0; S.kHold = 0; S.call = null; S.alarm = null; S.sosStart = 0; S.sosLeft = ''; S.sosHold = 0; S.sosT = 0; S.sentT = 0; S.callT = 0; S.tickT = 0; S.ringT = 0; S.sirenT = 0; S.alarmT = 0;
-S.mode = LS('bd.mode') || 'auto'; S.eff = 'net'; S.nearOn = false; S.shareLoc = LS('bd.share') === '1'; S.loc = null; S.locs = new Map(); S.locW = 0; S.mapT = 0; S.scanT = 0; S.camStream = null; S.mapZ = 16; S.camOn = false;
+S.mode = LS('bd.mode') || 'auto'; S.eff = 'net'; S.nearOn = false; S.shareLoc = LS('bd.share') === '1'; S.loc = null; S.locs = new Map(); S.locW = 0; S.mapT = 0; S.scanT = 0; S.camStream = null; S.mapZ = 16; S.camOn = false; S.mapSat = LS('bd.sat') === '1'; S.camFail = false; S.camOpening = false; S.jsqrOk = false; S.jsqrReq = false;
 S.joinPending = null; S.joinT = 0; S.qrFor = '';
 S.unit = LS('bd.unit') || ''; if (S.unit) S.name = 'Máy ' + S.unit; S.ucs = new Set(); S.help = false; S.uPeer = null; S.uTimer = 0; S.uRetry = 0; S.uWarned = false; S.uDraft = 1; S.uPos = 0; S.uTouched = false;
 const me = () => (S.peer ? S.peer.id : (S.nearOn ? '#near' : ''));
@@ -1963,9 +1968,11 @@ function commitUnit() {
   startUnit();
   flash('ĐÃ LƯU SỐ MÁY', u, null, 1500);
 }
+function toggleSat() { S.mapSat = !S.mapSat; LS('bd.sat', S.mapSat ? '1' : '0'); show(); }
+function toggleShare() { S.shareLoc = !S.shareLoc; LS('bd.share', S.shareLoc ? '1' : '0'); if (S.shareLoc) startLoc(); show(); }
 function testKey() {
   if (S.menu === 8) { S.uPos = (S.uPos + 1) % 3; return show(); }
-  if (S.menu === 9) { const Z = [14, 15, 16, 17]; S.mapZ = Z[(Z.indexOf(S.mapZ) + 1) % Z.length]; return show(); }
+  if (S.menu === 9) return toggleSat();
   if (S.menu === 10) return shareLink(inviteUrl());
   if (S.menu === 11) return S.camOn ? camStop() : camStart();
   testSpeaker();
@@ -2035,7 +2042,7 @@ function tune(d) {
   flash('VOL', '='.repeat(S.lvl) + '-'.repeat(10 - S.lvl), null, 900);
 }
 function adjust(d) {
-  if (S.menu === 9) { S.shareLoc = !S.shareLoc; LS('bd.share', S.shareLoc ? '1' : '0'); if (S.shareLoc) startLoc(); return show(); }
+  if (S.menu === 9) { S.mapZ = clamp(S.mapZ + d, 12, 18); return show(); }
   if (S.menu === 12) { const M = ['auto', 'net', 'near']; S.mode = M[(M.indexOf(S.mode) + (d > 0 ? 1 : 2) + 3) % 3]; LS('bd.mode', S.mode); return applyMode(); }
   if (S.menu === 8) {
     const dg = [Math.floor(S.uDraft / 100) % 10, Math.floor(S.uDraft / 10) % 10, S.uDraft % 10];
@@ -2383,9 +2390,8 @@ function startLoc() {
 }
 function shareLocTick() { if (S.shareLoc && S.loc) sendAll({t: 'loc', lat: S.loc.lat, lng: S.loc.lng}); }
 // ---------- Bản đồ, mời bạn, quét mã: hiển thị trên màn hình LCD (LCD mở rộng khi cần) ----------
-var GMAPS_KEY = '';                  // dán khoá Google Maps API vào đây; để trống sẽ dùng OpenStreetMap
 var TILE_PX = 256;
-var tileImgs = {}, gMap = null, gMarkers = [], scanCv = null;
+var tileImgs = {}, scanCv = null;
 function loadScript(src) {
   return new Promise((ok, bad) => {
     if (window.__loaded && window.__loaded[src]) return ok();
@@ -2410,39 +2416,34 @@ function worldPx(lat, lng, z) {
 function mapItems() {
   return S.loc ? [...S.locs.values()].map(v => ({name: String(v.name), lat: v.lat, lng: v.lng, d: haversine(S.loc, v)})) : [];
 }
-// Bản đồ OpenStreetMap vẽ thẳng lên canvas LCD (dùng khi chưa có khoá Google Maps)
+// Ve ban do (OpenStreetMap hoac anh ve tinh Esri) len canvas LCD; khong can khoa
 // Thu nho ban do de tat ca may chia se deu nam trong khung hinh
 var MAP_BOX = {w: 362, h: 88};   // vung ban do nam giua dong tren va dong duoi cua LCD
 var MAP_BOX = {w: 362, h: 88};   // vung ban do nam giua dong tren va dong duoi cua LCD
-function viewZoom() {
-  let z = S.mapZ;
-  if (!S.loc) return z;
-  const fitsX = zz => mapItems().every(i => {
-    const a = worldPx(i.lat, i.lng, zz), b = worldPx(S.loc.lat, S.loc.lng, zz);
-    return Math.abs(a.x - b.x) <= MAP_BOX.w / 2 - 14;
-  });
-  while (z > 14 && !fitsX(z)) z--;
-  return z;
-}
+function viewZoom() { return S.mapZ; }
 function mapFooter() {
   if (!S.loc) return tr('Đang lấy vị trí của bạn…');
   const items = mapItems();
   return items.length ? items.slice(0, 3).map(i => i.name + ' ' + fmtDist(i.d)).join(' · ') : tr('Chưa có máy nào chia sẻ vị trí');
 }
-// Bản đồ OpenStreetMap vẽ thẳng lên canvas LCD (dùng khi chưa có khoá Google Maps)
-function lcdMapOsm(g) {
-  const W = MAP_BOX.w, H = MAP_BOX.h, z = viewZoom();
+// Ve ban do (OpenStreetMap hoac anh ve tinh Esri) len canvas LCD; khong can khoa
+var TILE_SRC = {
+  street: function (z, x, y) { return 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png'; },
+  sat: function (z, x, y) { return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x; }
+};
+function lcdMapTiles(g) {
+  const W = MAP_BOX.w, H = MAP_BOX.h, z = viewZoom(), prov = S.mapSat ? 'sat' : 'street';
   const c = worldPx(S.loc ? S.loc.lat : 21.03, S.loc ? S.loc.lng : 105.85, z);
   const x0 = c.x - W / 2, y0 = c.y - H / 2;
-  g.fillStyle = '#dfe9c4'; g.fillRect(0, 0, W, H);
+  g.fillStyle = S.mapSat ? '#2f3b2a' : '#dfe9c4'; g.fillRect(0, 0, W, H);
   for (let tx = Math.floor(x0 / TILE_PX); tx <= Math.floor((x0 + W) / TILE_PX); tx++) {
     for (let ty = Math.floor(y0 / TILE_PX); ty <= Math.floor((y0 + H) / TILE_PX); ty++) {
-      const key = z + '/' + tx + '/' + ty;
+      const key = prov + '/' + z + '/' + tx + '/' + ty;
       let im = tileImgs[key];
       if (!im) {
         im = tileImgs[key] = new Image();
         im.onload = () => lcdRender();
-        im.src = 'https://tile.openstreetmap.org/' + z + '/' + tx + '/' + ty + '.png';
+        im.src = TILE_SRC[prov](z, tx, ty);
       }
       if (im.complete && im.naturalWidth) g.drawImage(im, tx * TILE_PX - x0, ty * TILE_PX - y0);
     }
@@ -2464,42 +2465,24 @@ function lcdMapOsm(g) {
   };
   if (S.loc) mark(worldPx(S.loc.lat, S.loc.lng, z), '#0a84ff', tr('Tôi'));
   mapItems().forEach(i => mark(worldPx(i.lat, i.lng, z), '#ffb55a', i.name));
-  g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(W - 84, H - 13, 84, 13);
-  g.fillStyle = '#fff'; g.font = '9px sans-serif'; g.fillText('© OpenStreetMap', W - 80, H - 3);
-}
-// Bản đồ Google Maps (cần GMAPS_KEY): vẽ trong khung #lcdMap, đánh dấu từng máy
-function gmapFrame() {
-  const box = $('lcdMap');
-  if (!(window.google && google.maps)) {
-    if (!S.gmapLoading) {
-      S.gmapLoading = true;
-      loadScript('https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(GMAPS_KEY))
-        .then(() => { S.gmapLoading = false; if (!(window.google && google.maps)) S.gfail = true; lcdRender(); })
-        .catch(() => { S.gmapLoading = false; S.gfail = true; lcdRender(); });
-    }
-    return;
-  }
-  const center = S.loc ? {lat: S.loc.lat, lng: S.loc.lng} : {lat: 21.03, lng: 105.85};
-  if (!gMap) gMap = new google.maps.Map(box, {center: center, zoom: viewZoom(), disableDefaultUI: true, gestureHandling: 'none'});
-  google.maps.event.trigger(gMap, 'resize');
-  gMap.setZoom(viewZoom()); gMap.setCenter(center);
-  gMarkers.forEach(m => m.setMap(null)); gMarkers = [];
-  if (S.loc) gMarkers.push(new google.maps.Marker({position: center, map: gMap, label: tr('Tôi')}));
-  mapItems().forEach(i => gMarkers.push(new google.maps.Marker({position: {lat: i.lat, lng: i.lng}, map: gMap, label: i.name})));
+  const attr = S.mapSat ? 'Esri, Maxar, Earthstar Geographics' : '© OpenStreetMap';
+  g.font = '9px sans-serif';
+  const aw = g.measureText(attr).width + 8;
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(W - aw, H - 13, aw, 13);
+  g.fillStyle = '#fff'; g.fillText(attr, W - aw + 4, H - 3);
 }
 // Quyết định hiển thị trên LCD theo menu: 9 = bản đồ, 10 = mời bạn (QR), 11 khi bật = camera
 function lcdRender() {
   const lcd = $('lcd'); if (!lcd) return;
   const on = S.on && !S.boot && !S.joinPending;
-  if ((S.menu !== 11 || !on) && (S.camOn || S.camStream)) { S.camOn = false; stopScanner(); }
+  if ((!on || S.menu !== 11) && (S.camStream || S.camOn || S.camOpening)) stopScanner();
+  if (on && S.menu === 11 && !S.camStream && !S.camOpening && !S.camFail) camOpen();
+  if (on && S.menu === 11 && !S.jsqrReq) { S.jsqrReq = true; loadScript(JSQR_JS).then(() => { S.jsqrOk = true; if (S.camOn && !S.scanT) S.scanT = setInterval(scanTick, 250); }).catch(() => { S.jsqrReq = false; }); }
   const mode = !on ? null : S.menu === 9 ? 'map' : S.menu === 10 ? 'qr' : (S.menu === 11 && S.camOn) ? 'cam' : null;
-  const useG = mode === 'map' && !!GMAPS_KEY && !S.gfail;
   lcd.classList.toggle('canvas', mode === 'qr');
   lcd.classList.toggle('map', mode === 'map');
   lcd.classList.toggle('cam', mode === 'cam');
-  lcd.classList.toggle('gmap', useG);
   lcd.classList.toggle('wait', mode === 'cam' && !S.camLive);
-  if (S.menu === 11 && on && !S.jsqrReq) { S.jsqrReq = true; loadScript(JSQR_JS).catch(() => {}); }
   if (mode === 'cam') { if (!S.camLive) $('sub').textContent = tr('ĐANG MỞ CAMERA…'); return; }
   if (!mode) return;
   const cv = $('lcdCv'); if (!cv) return;
@@ -2508,8 +2491,9 @@ function lcdRender() {
     $('rTop').textContent = tr('BẠN Ở ĐÂU?');
     $('cnt').textContent = tr(S.shareLoc ? 'CHIA SẺ BẬT' : 'CHIA SẺ TẮT');
     $('sub').textContent = mapFooter();
+    $('lcdLbl').textContent = 'Z' + S.mapZ + ' · ' + tr(S.mapSat ? 'VỆ TINH' : 'BẢN ĐỒ');
     if (cv.width !== MAP_BOX.w || cv.height !== MAP_BOX.h) { cv.width = MAP_BOX.w; cv.height = MAP_BOX.h; }
-    return useG ? gmapFrame() : lcdMapOsm(cv.getContext('2d'));
+    return lcdMapTiles(cv.getContext('2d'));
   }
   if (mode === 'qr') {
     if (cv.width !== 382 || cv.height !== 156) { cv.width = 382; cv.height = 156; }
@@ -2517,34 +2501,45 @@ function lcdRender() {
   }
 }
 // Camera trên LCD: khung vuông ở giữa; quét ra mã phòng là vào phòng ngay
-async function camStart() {
+function camStart() {
   if (S.camOn) return;
-  S.camOn = true; S.camLive = false; lcdRender();
-  try {
-    const st = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: {ideal: 640}, height: {ideal: 480}}, audio: false});
-    if (!S.camOn) { if (st.getTracks) st.getTracks().forEach(t => t.stop()); return; }
-    S.camStream = st;
-    const v = $('lcdVid'); v.srcObject = st;
-    v.play().catch(() => {});
-    clearInterval(S.liveT);
-    S.liveT = setInterval(() => {
-      if (S.camOn && v.videoWidth > 0) { clearInterval(S.liveT); S.liveT = 0; S.camLive = true; lcdRender(); }
-    }, 100);
-    loadScript(JSQR_JS).then(() => {
-      if (!S.camOn) return;
-      clearInterval(S.scanT); S.scanT = setInterval(scanTick, 250);
-    }).catch(() => {});
-  } catch (e) {
-    if (!S.camOn) return;
-    S.camOn = false; stopScanner(); lcdRender();
-    flash('KHÔNG MỞ ĐƯỢC CAMERA', 'Cho phép camera rồi thử lại', null, 2600);
-  }
+  S.camOn = true;
+  const v = $('lcdVid');
+  S.camLive = !!(S.camStream && v && v.videoWidth > 0);
+  if (S.camStream && v && v.paused) v.play().catch(() => {});
+  if (!S.camStream && !S.camOpening) { S.camFail = false; camOpen(); }
+  if (S.jsqrOk && !S.scanT) S.scanT = setInterval(scanTick, 250);
+  lcdRender();
 }
-function camStop() { S.camOn = false; S.camLive = false; stopScanner(); lcdRender(); }
+function camStop() {
+  S.camOn = false; S.camLive = false;
+  clearInterval(S.scanT); S.scanT = 0;
+  lcdRender();
+}
 function stopScanner() {
   clearInterval(S.scanT); S.scanT = 0;
   clearInterval(S.liveT); S.liveT = 0;
   if (S.camStream) { if (S.camStream.getTracks) S.camStream.getTracks().forEach(t => t.stop()); S.camStream = null; }
+  const v = $('lcdVid'); if (v) v.srcObject = null;
+  S.camOn = false; S.camLive = false; S.camFail = false; S.camOpening = false;
+}
+async function camOpen() {
+  if (S.camStream || S.camOpening) return;
+  S.camOpening = true;
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: {ideal: 640}, height: {ideal: 480}}, audio: false});
+    S.camOpening = false;
+    if (!S.on || S.menu !== 11) { if (st.getTracks) st.getTracks().forEach(t => t.stop()); return; }
+    S.camStream = st;
+    const v = $('lcdVid'); v.srcObject = st; v.play().catch(() => {});
+    clearInterval(S.liveT);
+    S.liveT = setInterval(() => { if (S.camStream && v.videoWidth > 0) { clearInterval(S.liveT); S.liveT = 0; S.camLive = true; lcdRender(); } }, 100);
+    if (S.camOn && S.jsqrOk && !S.scanT) S.scanT = setInterval(scanTick, 250);
+    lcdRender();
+  } catch (e) {
+    S.camOpening = false; S.camFail = true;
+    if (S.camOn) { S.camOn = false; lcdRender(); flash('KHÔNG MỞ ĐƯỢC CAMERA', 'Cho phép camera rồi thử lại', null, 2600); }
+  }
 }
 function scanTick() {
   const v = $('lcdVid');
@@ -2683,7 +2678,18 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); pttUp(); } });
 $('kPw').onclick = () => (S.call && S.call.state === 'live' ? callMute() : (S.joinPending ? joinCancel() : power()));
 $('kSet').onclick = () => (S.call && S.call.state === 'live' ? callLoud() : menuKey());
-$('kTest').onclick = () => (S.call && S.call.state === 'live' ? callEnd(true) : (S.joinPending ? joinAccept() : testKey()));
+let __holdT = 0, __held = false;
+$('kTest').addEventListener('pointerdown', () => {
+  __held = false;
+  if (S.menu === 9 && S.on && !S.call) __holdT = setTimeout(() => { __held = true; toggleShare(); }, 600);
+});
+const __cancelHold = () => { clearTimeout(__holdT); __holdT = 0; };
+$('kTest').addEventListener('pointerup', __cancelHold);
+$('kTest').addEventListener('pointerleave', __cancelHold);
+$('kTest').onclick = () => {
+  if (S.menu === 9 && S.on && !S.call) { if (!__held) toggleSat(); __held = false; return; }
+  return (S.call && S.call.state === 'live' ? callEnd(true) : (S.joinPending ? joinAccept() : testKey()));
+};
 $('sos').addEventListener('pointerdown', sosDown);
 $('sos').addEventListener('pointerup', sosUp);
 $('sos').addEventListener('pointercancel', sosUp);
