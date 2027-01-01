@@ -2586,8 +2586,40 @@ function vnFont() {
   } catch (e) {}
   return null;
 }
+// Ranh va ten cap tinh, huyen, xa cua nen ban do (OpenStreetMap) la du lieu truoc sap nhap: an di, chi giu ranh quoc gia.
+// Ranh 34 tinh va 3.321 xa/phuong sau sap nhap duoc ve rieng (vn-prov, vn-ward, vn-ubnd).
+var VN_HIDE_PLACE = ['town', 'village', 'hamlet', 'suburb', 'quarter', 'neighbourhood', 'isolated_dwelling', 'farm', 'state', 'province'];
+function vnFilterVals(f, key, out) {
+  if (!Array.isArray(f)) return out;
+  if (f[0] === 'all' || f[0] === 'any') { f.slice(1).forEach(function (x) { vnFilterVals(x, key, out); }); return out; }
+  var isKey = function (x) { return x === key || (Array.isArray(x) && x[0] === 'get' && x[1] === key); };
+  if (f[0] === '==' && isKey(f[1])) out.push(f[2]);
+  if (f[0] === 'in' && isKey(f[1])) {
+    f.slice(2).forEach(function (v) {
+      if (Array.isArray(v) && v[0] === 'literal') out.push.apply(out, v[1]); else out.push(v);
+    });
+  }
+  return out;
+}
+function vnHideBaseAdmin() {
+  if (!S.gl || !S.gl.getStyle) return;
+  var layers = [];
+  try { layers = (S.gl.getStyle() || {}).layers || []; } catch (e) { return; }
+  layers.forEach(function (l) {
+    try {
+      if (l['source-layer'] === 'boundary' && l.type === 'line') {
+        var lv = vnFilterVals(l.filter, 'admin_level', []);
+        if (lv.length && lv.every(function (v) { return Number(v) !== 2; })) S.gl.setLayoutProperty(l.id, 'visibility', 'none');
+      } else if (l['source-layer'] === 'place' && l.type === 'symbol') {
+        var cv = vnFilterVals(l.filter, 'class', []);
+        if (cv.length && cv.every(function (v) { return VN_HIDE_PLACE.indexOf(v) >= 0; })) S.gl.setLayoutProperty(l.id, 'visibility', 'none');
+      }
+    } catch (e) {}
+  });
+}
 function vnAddLayers() {
   if (!S.gl || !S.gl.isStyleLoaded()) return;
+  vnHideBaseAdmin();
   const sat = !!S.mapSat, font = sat ? null : vnFont();
   if (!S.gl.getSource('vn-prov')) {
     S.gl.addSource('vn-prov', {type: 'geojson', data: VN_PROV_URL});
@@ -2597,7 +2629,7 @@ function vnAddLayers() {
   if (!S.gl.getSource('vn-ward')) {
     S.gl.addSource('vn-ward', {type: 'geojson', data: VN_WARD_URL});
     S.gl.addLayer({id: 'vn-ward-line', type: 'line', source: 'vn-ward', minzoom: 9, paint: {'line-color': sat ? '#ffffff' : '#8a6d3b', 'line-width': 0.8, 'line-opacity': 0.85}});
-    if (font) S.gl.addLayer({id: 'vn-ward-name', type: 'symbol', source: 'vn-ward', minzoom: 11, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 10}, paint: {'text-color': sat ? '#ffffff' : '#3a2a00', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
+    if (font) S.gl.addLayer({id: 'vn-ward-name', type: 'symbol', source: 'vn-ward', minzoom: 10, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 10}, paint: {'text-color': sat ? '#ffffff' : '#3a2a00', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
   }
   if (!S.gl.getSource('vn-ubnd')) {
     S.gl.addSource('vn-ubnd', {type: 'geojson', data: VN_UBND_URL});
