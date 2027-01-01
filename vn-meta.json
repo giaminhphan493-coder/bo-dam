@@ -1,5 +1,5 @@
 {
- "tao_luc": "2027-01-01 06:38 UTC",
+ "tao_luc": "2027-01-01 06:55 UTC",
  "nguon": {
   "ranh_tinh_xa": {
    "repo": "thanglequoc/vietnamese-provinces-database (dữ liệu từ sapnhap.bando.com.vn)",
@@ -8,7 +8,7 @@
   },
   "ubnd": {
    "nguon": "OSM (Overpass)",
-   "ngay_du_lieu_osm": "2027-01-01T06:37:00Z",
+   "ngay_du_lieu_osm": "2027-01-01T06:53:21Z",
    "giay_phep_osm": "ODbL 1.0",
    "ghi_nguon": "© OpenStreetMap contributors (nếu dùng OSM)"
   },
