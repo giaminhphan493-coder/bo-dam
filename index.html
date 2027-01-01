@@ -1454,7 +1454,7 @@ return {QRCode: __req('index'), ErrorCorrectLevel: __req('QRErrorCorrectLevel')}
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const MAX = 8, TOT = 60000, MENU = ['PHÒNG', 'ÂM LƯỢNG', 'KẺNG BÁO', 'TRẠNG THÁI', 'NGÔN NGỮ', 'THÀNH VIÊN', 'NÓI VỚI', 'SỐ MÁY', 'BẢN ĐỒ', 'MỜI BẠN', 'QUÉT MÃ', 'CHẾ ĐỘ'];
+const MAX = 8, TOT = 60000, MENU = ['PHÒNG', 'ÂM LƯỢNG', 'KẺNG BÁO', 'TRẠNG THÁI', 'NGÔN NGỮ', 'THÀNH VIÊN', 'NÓI VỚI', 'SỐ MÁY', 'BẢN ĐỒ', 'MỜI BẠN', 'QUÉT MÃ', 'CHẾ ĐỘ', 'KHÔNG GPS'];
 const TONE = {
   start: [[1200, 110]], roger: [[1800, 70], [0, 20], [1300, 90]], busy: [[450, 140], [0, 80], [450, 140]],
   power: [[700, 80], [0, 40], [1000, 120]], deny: [[300, 220]],
@@ -1465,6 +1465,11 @@ const LANGS = ['vi', 'en', 'ru', 'zh'];
 const LANG_NAME = {vi: 'Tiếng Việt', en: 'English', ru: 'Русский', zh: '中文'};
 let LANG = LS('bd.lang') || 'vi';
 const I18N = {
+  'ĐÃ MỞ CHIA SẺ': ['SHARE OPENED', 'ОТКРЫТ ВЫБОР', '已打开分享'],
+  'ĐÃ CHIA SẺ': ['SHARED', 'ОТПРАВЛЕНО', '已分享'],
+  'ĐÃ SAO CHÉP LINK': ['LINK COPIED', 'ССЫЛКА СКОПИРОВАНА', '链接已复制'],
+  'KHÔNG CHIA SẺ ĐƯỢC': ['CANNOT SHARE', 'НЕ УДАЛОСЬ', '无法分享'],
+
   'VỆ TINH': ['SATELLITE', 'СПУТНИК', '卫星'],
   'VỆ TINH: CẦN KHOÁ': ['SATELLITE: KEY NEEDED', 'СПУТНИК: НУЖЕН КЛЮЧ', '卫星：需要密钥'],
 
@@ -1493,6 +1498,10 @@ const I18N = {
   'MỜI BẠN': ['INVITE', 'ПРИГЛАСИТЬ', '邀请'],
   'QUÉT MÃ': ['SCAN', 'СКАН', '扫码'],
   'CHẾ ĐỘ': ['MODE', 'РЕЖИМ', '模式'],
+  'KHÔNG GPS': ['NO GPS', 'БЕЗ GPS', '无GPS'],
+  'HÀ NỘI': ['HANOI', 'ХАНОЙ', '河内'],
+  'TP.HCM': ['HCMC', 'ХОШИМИН', '胡志明市'],
+  'Xoay núm đổi · khi không có GPS': ['Turn knob to switch · no GPS', 'Поворот — сменить · без GPS', '旋钮切换 · 无GPS时'],
   'TỰ ĐỘNG': ['AUTO', 'АВТО', '自动'],
   'INTERNET': ['INTERNET', 'ИНТЕРНЕТ', '网络'],
   'Ở GẦN': ['NEARBY', 'РЯДОМ', '附近'],
@@ -2052,7 +2061,8 @@ function tune(d) {
   flash('VOL', '='.repeat(S.lvl) + '-'.repeat(10 - S.lvl), null, 900);
 }
 function adjust(d) {
-  if (S.menu === 9) { S.mapZ = clamp(S.mapZ + d, 3, 19); return show(); }
+  if (S.menu === 13) return toggleNoGps();
+  if (S.menu === 9) { S.mapZ = clamp(S.mapZ + d, Math.ceil(mapMinZoom(mapHome().lat)), 19); return show(); }
   if (S.menu === 12) { const M = ['auto', 'net', 'near']; S.mode = M[(M.indexOf(S.mode) + (d > 0 ? 1 : 2) + 3) % 3]; LS('bd.mode', S.mode); return applyMode(); }
   if (S.menu === 8) {
     const dg = [Math.floor(S.uDraft / 100) % 10, Math.floor(S.uDraft / 10) % 10, S.uDraft % 10];
@@ -2120,6 +2130,7 @@ function show() {
     else if (S.menu === 10) { big = tr('MỜI BẠN'); sub = tr('THỬ LOA hiện mã QR'); }
     else if (S.menu === 11) { big = tr('QUÉT MÃ'); sub = tr('THỬ LOA mở camera'); }
     else if (S.menu === 12) { big = tr(modeName(S.mode)); sub = tr('Xoay núm đổi chế độ'); }
+    else if (S.menu === 13) { big = tr(noGpsCity() === 'HCM' ? 'TP.HCM' : 'HÀ NỘI'); sub = tr('Xoay núm đổi · khi không có GPS'); }
     else {
       big = S.menu === 1 ? String(S.room) : S.menu === 2 ? S.lvl + '/10' : (S.beep ? tr('BẬT') : tr('TẮT'));
       sub = tr('Xoay núm · CÀI ĐẶT để tiếp');
@@ -2412,11 +2423,36 @@ function loadScript(src) {
     document.head.appendChild(sc);
   });
 }
-function inviteUrl() { return (location.protocol === 'file:' ? HOME_URL : location.origin + location.pathname) + '?room=' + S.room; }
+function inviteUrl() {
+  return HOME_URL + '?room=' + S.room;
+}
 function shareLink(url) {
-  if (navigator.share) return navigator.share({title: 'Bộ đàm', text: 'Vào phòng ' + S.room, url: url}).catch(() => {});
-  if (navigator.clipboard) return navigator.clipboard.writeText(url).then(() => flash('ĐÃ SAO CHÉP', url, null, 1800)).catch(() => {});
-  flash('ĐÃ SAO CHÉP', url, null, 1800);
+  const text = 'Vào phòng ' + S.room + ' trên Bộ đàm';
+  try {
+    if (window.Android && typeof Android.share === 'function') { Android.share(url, text + '\n' + url); return shareFeedback('ĐÃ MỞ CHIA SẺ'); }
+  } catch (e) {}
+  if (navigator.share) {
+    return navigator.share({title: 'Bộ đàm', text: text, url: url}).then(() => shareFeedback('ĐÃ CHIA SẺ'), e => { if (!e || e.name !== 'AbortError') copyLink(url); });
+  }
+  copyLink(url);
+}
+function shareFeedback(msg) {
+  S.qrMsg = msg; S.qrMsgT = Date.now(); show();
+  clearTimeout(S.qrMsgTimer); S.qrMsgTimer = setTimeout(() => show(), 2600);
+}
+function copyLink(url) {
+  let ok = false;
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
+    ok = document.execCommand('copy'); document.body.removeChild(ta);
+  } catch (e) { ok = false; }
+  if (ok) return shareFeedback('ĐÃ SAO CHÉP LINK');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(url).then(() => shareFeedback('ĐÃ SAO CHÉP LINK'), () => shareFeedback('KHÔNG CHIA SẺ ĐƯỢC'));
+  }
+  shareFeedback('KHÔNG CHIA SẺ ĐƯỢC');
 }
 function worldPx(lat, lng, z) {
   const s = Math.pow(2, z) * TILE_PX;
@@ -2486,8 +2522,8 @@ function lcdMapTiles(g) {
 // Dung MapLibre GL JS: keo va chum bang tay; khong dung duoc thi tu dong quay ve ban do canvas
 var GL_CSS = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css';
 var GL_JS = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js';
-var ATTR_STREET = 'OpenFreeMap · OpenMapTiles · OpenStreetMap · Ranh: Free-GIS-Data';
-var ATTR_SAT = 'Esri · Maxar · Earthstar Geographics · Ranh: Free-GIS-Data';
+var ATTR_STREET = 'OpenFreeMap · OpenMapTiles · OpenStreetMap · Ranh: thanglequoc · Trụ sở: Free-GIS-Data';
+var ATTR_SAT = 'Esri · Maxar · Earthstar Geographics · Ranh: thanglequoc · Trụ sở: Free-GIS-Data';
 var STREET_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 var SAT_STYLE = {
   version: 8,
@@ -2509,6 +2545,39 @@ function glEnsure() {
   loadScript(GL_JS).then(() => { S.glState = window.maplibregl ? 2 : -1; lcdRender(); })
     .catch(() => { S.glState = -1; lcdRender(); });
 }
+// Gioi han xem ban do trong ban kinh 100 km quanh vi tri cua ban (khong co GPS thi quanh Ha Noi)
+var MAP_RADIUS_M = 100000;
+var MAP_HN = {lat: 21.0285, lng: 105.8542};
+var MAP_HCM = {lat: 10.7769, lng: 106.7009};
+// Khi khong co GPS: ban do o Ha Noi hoac TP.HCM, doi bang muc KHONG GPS trong CAI DAT
+function noGpsCity() { return LS('bd.noGps') === 'HCM' ? 'HCM' : 'HN'; }
+function mapHome() { return S.loc ? {lat: S.loc.lat, lng: S.loc.lng} : (noGpsCity() === 'HCM' ? MAP_HCM : MAP_HN); }
+function toggleNoGps() {
+  LS('bd.noGps', noGpsCity() === 'HCM' ? 'HN' : 'HCM');
+  if (!S.loc && S.gl) {
+    const h = mapHome();
+    S.gl.setMinZoom(mapMinZoom(h.lat));
+    S.gl.easeTo({center: [h.lng, h.lat], zoom: Math.max(Math.ceil(mapMinZoom(h.lat)), S.mapZ), duration: 400});
+  }
+  show();
+}
+// Muc phong nho nhat de khung hinh (rong 362px) khong vuot qua ban kinh (MapLibre dung tile 512px)
+function mapMinZoom(lat) {
+  return Math.log2(78271.5 * Math.cos(lat * Math.PI / 180) * (MAP_BOX.w / 2) / MAP_RADIUS_M);
+}
+// Dua tam ban do ve gan vi tri cua ban neu khung hinh vuot ban kinh
+function mapClamp() {
+  if (!S.gl) return;
+  const h = mapHome();
+  const c = S.gl.getCenter();
+  const mpp = 78271.5 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, S.gl.getZoom());
+  const halfDiagM = Math.hypot((MAP_BOX.w / 2) * mpp, (MAP_BOX.h / 2) * mpp);
+  const allowed = MAP_RADIUS_M - halfDiagM;
+  const d = haversine({lat: c.lat, lng: c.lng}, h);
+  if (d <= allowed + 50) return;
+  const f = Math.max(0, allowed) / d;
+  S.gl.easeTo({center: [h.lng + (c.lng - h.lng) * f, h.lat + (c.lat - h.lat) * f], duration: 200});
+}
 function glTune() {
   if (!S.gl || S.mapSat) return;
   try {
@@ -2520,8 +2589,9 @@ function glTune() {
     });
   } catch (e) {}
 }
-var VN_PROV_URL = 'https://raw.githubusercontent.com/nguyenduy1133/Free-GIS-Data/main/Vietnam%20Administrative%20Divisions%20(Post-2025)%20-%20%C4%90%C6%A1n%20v%E1%BB%8B%20h%C3%A0nh%20ch%C3%ADnh%20Vi%E1%BB%87t%20Nam%20(T%E1%BB%AB%202025)/Provinces.geojson';
-var VN_XA_URL = 'https://raw.githubusercontent.com/nguyenduy1133/Free-GIS-Data/main/Vietnam%20Administrative%20Divisions%20(Post-2025)%20-%20%C4%90%C6%A1n%20v%E1%BB%8B%20h%C3%A0nh%20ch%C3%ADnh%20Vi%E1%BB%87t%20Nam%20(T%E1%BB%AB%202025)/Commune_headquarters.geojson';
+var VN_PROV_URL = 'vn-provinces.geojson';   // 34 tinh/thanh (thanglequoc, MIT)
+var VN_WARD_URL = 'vn-wards.geojson';       // 3.321 xa/phuong (thanglequoc; loai, ma buu chinh: HuyChuong)
+var VN_HQ_URL = 'vn-hq.geojson';            // tru so UBND cap xa (Free-GIS-Data, noi vao xa theo vi tri)
 function vnNameExpr() {
   return ['coalesce', ['get', 'Name'], ['get', 'name'], ['get', 'NAME'], ['get', 'Ten'], ['get', 'TEN'], ['get', 'Ten_DVHC'], ['get', 'TenDVHC'], ''];
 }
@@ -2542,26 +2612,34 @@ function vnAddLayers() {
     S.gl.addLayer({id: 'vn-prov-line', type: 'line', source: 'vn-prov', paint: {'line-color': sat ? '#ffffff' : '#6a3d9a', 'line-width': 1.5}});
     if (font) S.gl.addLayer({id: 'vn-prov-name', type: 'symbol', source: 'vn-prov', minzoom: 5, maxzoom: 9, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 11}, paint: {'text-color': '#2b1a4a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5}});
   }
-  if (!S.gl.getSource('vn-xa')) {
-    S.gl.addSource('vn-xa', {type: 'geojson', data: VN_XA_URL});
-    S.gl.addLayer({id: 'vn-xa-dot', type: 'circle', source: 'vn-xa', minzoom: 9, paint: {'circle-radius': 2.5, 'circle-color': '#ffd166', 'circle-stroke-width': 1, 'circle-stroke-color': '#3a2a00'}});
-    if (font) S.gl.addLayer({id: 'vn-xa-name', type: 'symbol', source: 'vn-xa', minzoom: 12, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 10, 'text-offset': [0, 0.8], 'text-anchor': 'top'}, paint: {'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.5}});
+  if (!S.gl.getSource('vn-ward')) {
+    S.gl.addSource('vn-ward', {type: 'geojson', data: VN_WARD_URL});
+    S.gl.addLayer({id: 'vn-ward-line', type: 'line', source: 'vn-ward', minzoom: 9, paint: {'line-color': sat ? '#ffffff' : '#8a6d3b', 'line-width': 0.8, 'line-opacity': 0.85}});
+    if (font) S.gl.addLayer({id: 'vn-ward-name', type: 'symbol', source: 'vn-ward', minzoom: 11, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 10}, paint: {'text-color': sat ? '#ffffff' : '#3a2a00', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
+  }
+  if (!S.gl.getSource('vn-hq')) {
+    S.gl.addSource('vn-hq', {type: 'geojson', data: VN_HQ_URL});
+    S.gl.addLayer({id: 'vn-hq-dot', type: 'circle', source: 'vn-hq', minzoom: 8, paint: {'circle-radius': 3, 'circle-color': '#ffd166', 'circle-stroke-width': 1, 'circle-stroke-color': '#3a2a00'}});
+    if (font) S.gl.addLayer({id: 'vn-hq-name', type: 'symbol', source: 'vn-hq', minzoom: 11, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 10, 'text-offset': [0, 0.8], 'text-anchor': 'top'}, paint: {'text-color': sat ? '#ffffff' : '#3a2a00', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
   }
 }
 function glDraw() {
   if (!window.maplibregl) return false;
   if (!S.gl) {
+    const home = mapHome();
+    if (!S.loc) S.mapZ = 12;
     try {
       S.gl = new maplibregl.Map({
         container: $('lcdGl'), style: S.mapSat ? SAT_STYLE : STREET_STYLE,
-        center: [S.loc ? S.loc.lng : 105.85, S.loc ? S.loc.lat : 21.03], zoom: S.mapZ,
-        minZoom: 3, maxZoom: 19, attributionControl: false,
+        center: [home.lng, home.lat], zoom: Math.max(Math.ceil(mapMinZoom(home.lat)), S.mapZ),
+        minZoom: mapMinZoom(home.lat), maxZoom: 19, attributionControl: false,
         dragRotate: false, pitchWithRotate: false, maxPitch: 0
       });
     } catch (e) { S.gl = null; S.glState = -1; return false; }
     S.glSat = S.mapSat;
     S.gl.on('style.load', glTune);
     S.gl.on('style.load', vnAddLayers);
+    S.gl.on('moveend', mapClamp);
     S.gl.on('zoomend', () => {
       if (!S.gl) return;
       S.mapZ = Math.round(S.gl.getZoom());
@@ -2683,10 +2761,15 @@ function showJoin(n) {
   camStop();
   S.menu = 0;
   clearTimeout(S.joinT); S.joinPending = null;
+  const changed = S.room !== n;
   setRoom(n);
+  startAll();
+  if (!S.on && !S.boot) power();
+  else if (!changed && S.on && !S.peer) startRoom();
   flash('ĐÃ VÀO PHÒNG', 'Phòng ' + n, null, 1800);
 }
 function lcdInvite(g) {
+  g.clearRect(0, 0, 382, 156);
   const INK = '#0f1d07', url = inviteUrl();
   if (S.qrFor !== url) { S.qrFor = url; S.qrMat = qrMatrix(url); }
   if (S.qrMat) drawQr(g, S.qrMat, 14, 16, 124);
@@ -2697,7 +2780,7 @@ function lcdInvite(g) {
   g.fillText(tr('PHÒNG') + ' ' + S.room, 150, 88);
   g.font = '12px BDMono, monospace';
   g.fillText(tr('Quét mã để vào phòng'), 150, 112);
-  g.fillText(tr('THỬ LOA gửi link'), 150, 132);
+  g.fillText(S.qrMsg && Date.now() - S.qrMsgT < 2500 ? tr(S.qrMsg) : tr('THỬ LOA gửi link'), 150, 132);
 }
 function qrMatrix(text) {
   try {
@@ -2781,7 +2864,37 @@ setInterval(shareLocTick, 10000);
 setInterval(lcdRender, 1000);
 addEventListener('online', applyMode);
 addEventListener('offline', applyMode);
-const _rq = /[?&]room=(\d{1,3})/.exec(location.search || ''); if (_rq) setTimeout(() => showJoin(+_rq[1]), 1500);
+// Link phong mo tren trinh duyet: nut "Mo bang app" chuyen sang app Bộ đàm de tro chuyen; nut thu hai vao bang trinh duyet
+function appLink(room) {
+  const fb = encodeURIComponent(HOME_URL + '?room=' + room);
+  return 'intent://giaminhphan493-coder.github.io/bo-dam/?room=' + room + '#Intent;scheme=https;package=com.giaminhphan.bodamapp;S.browser_fallback_url=' + fb + ';end';
+}
+function pcLink(room) {
+  return 'bodam://join?room=' + room;
+}
+function showOpenBar(room) {
+  let bar = document.getElementById('openBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'openBar';
+    bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99;padding:10px 12px;background:rgba(0,0,0,.9);color:#fff;font:600 14px sans-serif;text-align:center';
+    document.body.appendChild(bar);
+  }
+  const btn = 'margin:4px;padding:9px 12px;border:0;border-radius:8px;font:700 14px sans-serif;color:#fff;background:#ff6a1f';
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const isWin = /Windows/i.test(navigator.userAgent);
+  const what = isAndroid ? ' · Mở bằng app Bộ đàm để trò chuyện' : (isWin ? ' · Mở bằng app Bộ đàm trên máy tính' : '');
+  bar.innerHTML = '<div style="margin-bottom:6px">Phòng ' + room + what + '</div>' +
+    (isAndroid ? '<button id="obApp" style="' + btn + '">Mở bằng app Bộ đàm</button>' : '') +
+    (isWin ? '<button id="obPc" style="' + btn + '">Mở bằng app máy tính</button>' : '') +
+    '<button id="obWeb" style="' + btn + 'background:#3a3a44">Vào bằng trình duyệt</button>' +
+    (isWin ? '<div style="margin-top:6px;font-weight:400;font-size:12px;color:#ccc">Chưa có app? Chạy file Bộ đàm (PC) một lần để máy nhận liên kết này.</div>' : '');
+  document.getElementById('obWeb').onclick = () => { bar.remove(); showJoin(room); };
+  if (isAndroid) document.getElementById('obApp').onclick = () => { try { teardown(); } catch (e) {} location.href = appLink(room); };
+  if (isWin) document.getElementById('obPc').onclick = () => { try { teardown(); } catch (e) {} location.href = pcLink(room); };
+}
+const _rq = /[?&]room=(\d{1,3})/.exec(location.search || '');
+if (_rq) setTimeout(() => (window.Android ? showJoin(+_rq[1]) : showOpenBar(+_rq[1])), 300);
 
 // ---------- Sự kiện ----------
 addEventListener('pointerdown', () => {

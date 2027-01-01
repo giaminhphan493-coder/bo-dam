@@ -1,7 +1,7 @@
 // sw.js: cho phép cài bộ đàm thành ứng dụng và mở lại giao diện khi mất mạng
-const CACHE = 'bodam-v6';
+const CACHE = 'bodam-v8';
 const BASE = self.registration.scope;   // ví dụ https://ten.github.io/bo-dam/
-const SHELL = ['', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const SHELL = ['', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'gioi-thieu.html'];
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 
 self.addEventListener('install', e => e.waitUntil((async () => {
@@ -26,6 +26,7 @@ self.addEventListener('fetch', e => {
       try { const res = await fetch(req); if (res.ok) await c.put(home, res.clone()); return res; }
       catch (err) { return (await c.match(home)) || Response.error(); }
     }
+    if (req.url.endsWith('.geojson')) return fetch(req);   // ranh giới: lấy từ mạng, trình duyệt tự kiểm tra ETag nên không tải lại nếu không đổi
     const hit = await c.match(req);
     if (hit) return hit;
     try {
