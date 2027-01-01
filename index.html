@@ -2527,6 +2527,7 @@ var ATTR_SAT = 'Esri · Maxar · Earthstar Geographics · Ranh: thanglequoc · �
 var STREET_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 var SAT_STYLE = {
   version: 8,
+  glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources: {
     imagery: {type: 'raster', tiles: ['https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics'}
   },
@@ -2583,7 +2584,7 @@ function vnFont() {
       if (Array.isArray(f) && f.length && f.every(x => typeof x === 'string')) return f;
     }
   } catch (e) {}
-  return null;
+  return ['Noto Sans Regular'];
 }
 // Nen ban do OpenStreetMap con ranh va ten cu (tinh cu, quan/huyen, thi tran, xa cu).
 // Ghi de bo loc cua cac lop do, khong phu thuoc cach viet bo loc cu:
@@ -2610,29 +2611,35 @@ var VN_ARCH = {type: 'FeatureCollection', features: [
 ]};
 function vnAddArchipelago() {
   if (!S.gl || S.gl.getSource('vn-arch')) return;
-  var sat = !!S.mapSat, font = sat ? null : vnFont();
+  const sat = !!S.mapSat;
   S.gl.addSource('vn-arch', {type: 'geojson', data: VN_ARCH});
-  if (font) S.gl.addLayer({id: 'vn-arch-name', type: 'symbol', source: 'vn-arch', minzoom: 3, layout: {'text-field': ['get', 'name'], 'text-font': font, 'text-size': 12, 'text-allow-overlap': true}, paint: {'text-color': sat ? '#ffffff' : '#b71c1c', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
+  S.gl.addLayer({id: 'vn-arch-name', type: 'symbol', source: 'vn-arch', minzoom: 3, layout: {'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true, 'text-max-width': 12}, paint: {'text-color': sat ? '#ffffff' : '#b71c1c', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
+}
+// Dong ghi nguon hien trang thai du lieu ranh sau sap nhap (HEAD, khong qua cache)
+function vnCheckData() {
+  var set = function (ok) { S.vnStatus = ok ? 'Ranh 34 tỉnh: có dữ liệu' : 'Ranh 34 tỉnh: CHƯA CÓ, chạy workflow'; };
+  fetch('vn-provinces.geojson', {method: 'HEAD', cache: 'no-store'}).then(function (r) { set(r.ok); }).catch(function () { set(false); });
 }
 function vnAddLayers() {
   if (!S.gl || !S.gl.isStyleLoaded()) return;
   vnHideBaseAdmin();
   vnAddArchipelago();
-  const sat = !!S.mapSat, font = sat ? null : vnFont();
+  vnCheckData();
+  const sat = !!S.mapSat, font = vnFont(), bold = ['Noto Sans Bold'];
+  const ink = sat ? '#ffffff' : '#2b1a4a', halo = sat ? 'rgba(0,0,0,0.85)' : '#ffffff';
   if (!S.gl.getSource('vn-prov')) {
     S.gl.addSource('vn-prov', {type: 'geojson', data: VN_PROV_URL});
     S.gl.addLayer({id: 'vn-prov-line', type: 'line', source: 'vn-prov', paint: {'line-color': sat ? '#ffffff' : '#6a3d9a', 'line-width': 1.5}});
-    if (font) S.gl.addLayer({id: 'vn-prov-name', type: 'symbol', source: 'vn-prov', minzoom: 5, maxzoom: 9, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 11}, paint: {'text-color': '#2b1a4a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5}});
+    S.gl.addLayer({id: 'vn-prov-name', type: 'symbol', source: 'vn-prov', minzoom: 4, layout: {'text-field': ['coalesce', ['get', 'name'], ''], 'text-font': bold, 'text-size': 12, 'text-transform': 'uppercase', 'text-max-width': 8}, paint: {'text-color': ink, 'text-halo-color': halo, 'text-halo-width': 1.5}});
   }
   if (!S.gl.getSource('vn-ward')) {
     S.gl.addSource('vn-ward', {type: 'geojson', data: VN_WARD_URL});
-    S.gl.addLayer({id: 'vn-ward-line', type: 'line', source: 'vn-ward', minzoom: 9, paint: {'line-color': sat ? '#ffffff' : '#8a6d3b', 'line-width': 0.8, 'line-opacity': 0.85}});
-    if (font) S.gl.addLayer({id: 'vn-ward-name', type: 'symbol', source: 'vn-ward', minzoom: 10, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 10}, paint: {'text-color': sat ? '#ffffff' : '#3a2a00', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
+    S.gl.addLayer({id: 'vn-ward-line', type: 'line', source: 'vn-ward', minzoom: 7, paint: {'line-color': sat ? '#ffffff' : '#8a6d3b', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.4, 12, 1.0], 'line-opacity': 0.85}});
+    S.gl.addLayer({id: 'vn-ward-name', type: 'symbol', source: 'vn-ward', minzoom: 9, layout: {'text-field': ['coalesce', ['get', 'fullName'], ['get', 'name'], ''], 'text-font': font, 'text-size': 10, 'text-max-width': 7}, paint: {'text-color': sat ? '#ffffff' : '#3a2a00', 'text-halo-color': halo, 'text-halo-width': 1.5}});
   }
   if (!S.gl.getSource('vn-ubnd')) {
     S.gl.addSource('vn-ubnd', {type: 'geojson', data: VN_UBND_URL});
     S.gl.addLayer({id: 'vn-ubnd-dot', type: 'circle', source: 'vn-ubnd', minzoom: 8, paint: {'circle-radius': 4, 'circle-color': '#e53935', 'circle-stroke-width': 1.2, 'circle-stroke-color': '#ffffff'}});
-    if (font) S.gl.addLayer({id: 'vn-ubnd-name', type: 'symbol', source: 'vn-ubnd', minzoom: 11, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 10, 'text-offset': [0, 0.9], 'text-anchor': 'top'}, paint: {'text-color': sat ? '#ffffff' : '#b71c1c', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
   }
 }
 function glDraw() {
@@ -2694,7 +2701,7 @@ function lcdRender() {
   lcd.classList.toggle('gl', !!glOn);
   if (glOn && !S.glWasOn && S.gl) S.gl.resize();
   S.glWasOn = !!glOn;
-  if (mode === 'map') $('lcdAttr').textContent = glOn ? (S.mapSat ? ATTR_SAT : ATTR_STREET) : (S.mapSat ? ATTR_SAT : 'OpenStreetMap');
+  if (mode === 'map') $('lcdAttr').textContent = (glOn ? (S.mapSat ? ATTR_SAT : ATTR_STREET) : (S.mapSat ? ATTR_SAT : 'OpenStreetMap')) + (S.vnStatus ? ' · ' + S.vnStatus : '');
   if (mode === 'cam') { if (!S.camLive) $('sub').textContent = tr('ĐANG MỞ CAMERA…'); return; }
   if (!mode) return;
   const cv = $('lcdCv'); if (!cv) return;
