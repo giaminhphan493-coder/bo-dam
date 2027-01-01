@@ -1,0 +1,231 @@
+name: Build VN geo data
+
+# Ghép ba nguồn thành dữ liệu cho bản đồ Bộ đàm, ghi vào gốc repo (GitHub Pages phục vụ):
+#   vn-provinces.geojson  34 tỉnh/thành, ranh giới      thanglequoc/vietnamese-provinces-database (MIT)
+#   vn-wards.geojson      3.321 xã/phường, ranh giới    cùng nguồn; loại và mã bưu chính từ HuyChuong (CC BY 4.0)
+#   vn-hq.geojson         trụ sở UBND cấp xã/phường     nguyenduy1133/Free-GIS-Data (công khai, cần ghi nguồn)
+#   vn-meta.json          commit nguồn, số lượng, kết quả nối trụ sở
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 2 * *'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tải ba nguồn (chỉ các thư mục cần dùng)
+        run: |
+          set -e
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/thanglequoc/vietnamese-provinces-database.git src-tl
+          git -C src-tl sparse-checkout set json/geojson
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/nguyenduy1133/Free-GIS-Data.git src-fg
+          git -C src-fg sparse-checkout set "Vietnam Administrative Divisions (Post-2025) - Đơn vị hành chính Việt Nam (Từ 2025)"
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/HuyChuong/vietnam-administrative-units.git src-hc
+          git -C src-hc sparse-checkout set data
+          {
+            echo "SHA_TL=$(git -C src-tl rev-parse --short HEAD)"
+            echo "SHA_FG=$(git -C src-fg rev-parse --short HEAD)"
+            echo "SHA_HC=$(git -C src-hc rev-parse --short HEAD)"
+          } >> "$GITHUB_ENV"
+          echo "Số thư mục tỉnh: $(ls src-tl/json/geojson | wc -l)"
+          find src-fg -name Commune_headquarters.geojson
+          ls src-hc/data
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cài shapely
+        run: pip install shapely
+
+      - name: Nối ranh giới, trụ sở và mã đơn vị
+        env:
+          SIMPLIFY_DEG: '0.0003'
+        run: |
+          python3 - src-tl/json/geojson src-fg src-hc/data . <<'PY'
+          import csv, glob, json, os, sys, time
+          from shapely.geometry import shape, mapping
+
+          TL, FG, HC, OUT = sys.argv[1:5]
+          TOL = float(os.environ.get('SIMPLIFY_DEG', '0.0003'))
+          MIN_PROV, MIN_WARD = 30, 3000
+          MATCH_MIN = 0.95
+          NEAR_DEG = 0.01
+
+          def read_json(path):
+              with open(path, encoding='utf-8') as f:
+                  return json.load(f)
+
+          def first_feature(d):
+              feats = d.get('features') if d.get('type') == 'FeatureCollection' else [d]
+              for ft in feats or []:
+                  if ft and ft.get('geometry'):
+                      return ft
+              return None
+
+          def read_csv(path):
+              with open(path, encoding='utf-8-sig', newline='') as f:
+                  return list(csv.DictReader(f))
+
+          def rnd(c):
+              if isinstance(c[0], (int, float)):
+                  return [round(c[0], 5), round(c[1], 5)]
+              return [rnd(x) for x in c]
+
+          def clean(geom):
+              s = geom.simplify(TOL, preserve_topology=True)
+              if s.is_empty:
+                  return None
+              m = mapping(s)
+              return {'type': m['type'], 'coordinates': rnd(m['coordinates'])}
+
+          # 1. Tỉnh và xã/phường: thanglequoc (MIT). Giữ hình học gốc để nối trụ sở trước khi rút gọn.
+          provs, wards = [], []
+          for d in sorted(glob.glob(os.path.join(TL, '*'))):
+              if not os.path.isdir(d):
+                  continue
+              pcode = os.path.basename(d).split('_')[0]
+              pf = None
+              for f in sorted(glob.glob(os.path.join(d, '*.geojson'))):
+                  pf = first_feature(read_json(f))
+                  if pf:
+                      break
+              if not pf:
+                  print('Thiếu file tỉnh:', d)
+                  continue
+              pp = pf.get('properties') or {}
+              pname = pp.get('name') or ''
+              provs.append({'code': str(pp.get('code') or pcode), 'name': pname,
+                            'fullName': pp.get('fullName') or pname, 'geom': shape(pf['geometry'])})
+              for f in sorted(glob.glob(os.path.join(d, 'wards', '*.geojson'))):
+                  ft = first_feature(read_json(f))
+                  if not ft:
+                      continue
+                  wp = ft.get('properties') or {}
+                  wards.append({'code': str(wp.get('code') or ft.get('id')), 'name': wp.get('name') or '',
+                                'fullName': wp.get('fullName') or wp.get('name') or '',
+                                'prov': pname, 'provCode': pcode, 'geom': shape(ft['geometry'])})
+          print('Tỉnh/thành:', len(provs), '| Xã/phường:', len(wards))
+
+          # 2. Đối chiếu mã và lấy loại, mã bưu chính từ HuyChuong (CC BY 4.0).
+          tinh_rows = {r['ma_tinh'].strip().zfill(2): r for r in read_csv(os.path.join(HC, 'tinh.csv'))}
+          xa_rows = {r['ma_xa'].strip().zfill(5): r for r in read_csv(os.path.join(HC, 'xa.csv'))}
+          tl_codes = {w['code'] for w in wards}
+          both = len(tl_codes & set(xa_rows))
+          print('Mã xã: thanglequoc', len(tl_codes), '| HuyChuong', len(xa_rows), '| khớp', both)
+          if both < 0.95 * max(len(tl_codes), len(xa_rows)):
+              sys.exit('Mã xã không khớp giữa hai nguồn')
+          for w in wards:
+              r = xa_rows.get(w['code'], {})
+              w['loai'] = r.get('loai', '')
+              w['buuChinh'] = r.get('ma_buu_chinh', '')
+          for p in provs:
+              p['soXa'] = tinh_rows.get(p['code'].zfill(2), {}).get('so_don_vi_cap_xa', '')
+
+          # 3. Trụ sở UBND cấp xã: Free-GIS-Data. Mỗi điểm được nối với xã chứa nó, hoặc xã gần nhất nếu nằm sát ranh.
+          hq_files = glob.glob(os.path.join(FG, '**', 'Commune_headquarters.geojson'), recursive=True)
+          if not hq_files:
+              sys.exit('Không thấy Commune_headquarters.geojson')
+          hq_raw = read_json(hq_files[0])
+          pts = []
+          for ft in hq_raw.get('features', []):
+              g = ft.get('geometry')
+              if not g:
+                  continue
+              s = shape(g)
+              if s.geom_type == 'MultiPoint':
+                  s = list(s.geoms)[0]
+              if s.geom_type == 'Point':
+                  pts.append(s)
+          keys = sorted((hq_raw['features'][0].get('properties') or {}).keys()) if hq_raw.get('features') else []
+          print('Trụ sở:', len(pts), 'điểm | thuộc tính mẫu:', keys)
+          bounds = [w['geom'].bounds for w in wards]
+          hq_out, inside, near = [], 0, 0
+          for pt in pts:
+              x, y = pt.x, pt.y
+              hit = None
+              for i, (minx, miny, maxx, maxy) in enumerate(bounds):
+                  if minx <= x <= maxx and miny <= y <= maxy and wards[i]['geom'].intersects(pt):
+                      hit = i
+                      break
+              if hit is not None:
+                  inside += 1
+              else:
+                  best, bd = None, None
+                  for i, w in enumerate(wards):
+                      d = w['geom'].distance(pt)
+                      if bd is None or d < bd:
+                          best, bd = i, d
+                  if best is None or bd > NEAR_DEG:
+                      continue
+                  hit = best
+                  near += 1
+              w = wards[hit]
+              hq_out.append({'type': 'Feature', 'id': w['code'],
+                             'properties': {'code': w['code'], 'name': w['name'], 'fullName': w['fullName'], 'prov': w['prov']},
+                             'geometry': {'type': 'Point', 'coordinates': [round(x, 6), round(y, 6)]}})
+          print('Nối trụ sở: trong xã', inside, '| gần xã', near, '| không khớp', len(pts) - len(hq_out))
+          if pts and len(hq_out) < MATCH_MIN * len(pts):
+              sys.exit('Quá nhiều trụ sở nằm ngoài mọi xã: kiểm tra hệ tọa độ của file')
+
+          # 4. Rút gọn hình học rồi ghi file.
+          prov_feats, ward_feats = [], []
+          for p in provs:
+              g = clean(p['geom'])
+              if g:
+                  prov_feats.append({'type': 'Feature', 'id': p['code'],
+                                     'properties': {'code': p['code'], 'name': p['name'], 'fullName': p['fullName'], 'soXa': p.get('soXa', '')},
+                                     'geometry': g})
+          for w in wards:
+              g = clean(w['geom'])
+              if g:
+                  ward_feats.append({'type': 'Feature', 'id': w['code'],
+                                     'properties': {'code': w['code'], 'name': w['name'], 'fullName': w['fullName'], 'prov': w['prov'],
+                                                    'provCode': w['provCode'], 'loai': w['loai'], 'buuChinh': w['buuChinh']},
+                                     'geometry': g})
+          if len(prov_feats) < MIN_PROV or len(ward_feats) < MIN_WARD:
+              sys.exit('Dữ liệu thiếu, không ghi file')
+          os.makedirs(OUT, exist_ok=True)
+
+          def write(name, feats):
+              path = os.path.join(OUT, name)
+              with open(path, 'w', encoding='utf-8') as f:
+                  json.dump({'type': 'FeatureCollection', 'features': feats}, f, ensure_ascii=False, separators=(',', ':'))
+              print(name, len(feats), 'đơn vị,', os.path.getsize(path) // 1024, 'KB')
+
+          write('vn-provinces.geojson', prov_feats)
+          write('vn-wards.geojson', ward_feats)
+          write('vn-hq.geojson', hq_out)
+          meta = {
+              'tao_luc': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()),
+              'nguon': {
+                  'ranh_tinh_xa': {'repo': 'thanglequoc/vietnamese-provinces-database', 'commit': os.environ.get('SHA_TL', ''), 'giay_phep': 'MIT'},
+                  'tru_so_ubnd': {'repo': 'nguyenduy1133/Free-GIS-Data', 'commit': os.environ.get('SHA_FG', ''), 'ghi_chu': 'Dữ liệu công khai, cần ghi nguồn khi sử dụng'},
+                  'ma_loai_buu_chinh': {'repo': 'HuyChuong/vietnam-administrative-units', 'commit': os.environ.get('SHA_HC', ''), 'giay_phep': 'CC BY 4.0', 'ghi_nguon': 'Nguồn: Địa Chỉ Việt (diachiviet.com), dữ liệu mở đơn vị hành chính, CC BY 4.0'},
+              },
+              'so_tinh': len(prov_feats), 'so_xa': len(ward_feats), 'so_tru_so': len(hq_out),
+              'tru_so_trong_xa': inside, 'tru_so_gan_xa': near, 'tru_so_khong_khop': len(pts) - len(hq_out),
+          }
+          with open(os.path.join(OUT, 'vn-meta.json'), 'w', encoding='utf-8') as f:
+              json.dump(meta, f, ensure_ascii=False, indent=1)
+          print('Xong')
+          PY
+
+      - name: Lưu vào repo nếu có thay đổi
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vn-provinces.geojson vn-wards.geojson vn-hq.geojson vn-meta.json
+          if git diff --cached --quiet; then
+            echo "Không có thay đổi"
+          else
+            git commit -m "Cập nhật ranh giới và trụ sở UBND"
+            git push
+          fi
