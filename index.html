@@ -2522,8 +2522,8 @@ function lcdMapTiles(g) {
 // Dung MapLibre GL JS: keo va chum bang tay; khong dung duoc thi tu dong quay ve ban do canvas
 var GL_CSS = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css';
 var GL_JS = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js';
-var ATTR_STREET = 'OpenFreeMap · OpenMapTiles · OpenStreetMap · Ranh: thanglequoc · Trụ sở: Free-GIS-Data';
-var ATTR_SAT = 'Esri · Maxar · Earthstar Geographics · Ranh: thanglequoc · Trụ sở: Free-GIS-Data';
+var ATTR_STREET = 'OpenFreeMap · OpenMapTiles · OpenStreetMap · Ranh: thanglequoc';
+var ATTR_SAT = 'Esri · Maxar · Earthstar Geographics · Ranh: thanglequoc · © OpenStreetMap';
 var STREET_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 var SAT_STYLE = {
   version: 8,
@@ -2591,7 +2591,7 @@ function glTune() {
 }
 var VN_PROV_URL = 'vn-provinces.geojson';   // 34 tinh/thanh (thanglequoc, MIT)
 var VN_WARD_URL = 'vn-wards.geojson';       // 3.321 xa/phuong (thanglequoc; loai, ma buu chinh: HuyChuong)
-var VN_HQ_URL = 'vn-hq.geojson';            // tru so UBND cap xa (Free-GIS-Data, noi vao xa theo vi tri)
+var VN_UBND_URL = 'vn-ubnd.geojson';        // UBND cap xa/phuong (OpenStreetMap, amenity=townhall, lay qua Overpass trong workflow)
 function vnNameExpr() {
   return ['coalesce', ['get', 'Name'], ['get', 'name'], ['get', 'NAME'], ['get', 'Ten'], ['get', 'TEN'], ['get', 'Ten_DVHC'], ['get', 'TenDVHC'], ''];
 }
@@ -2617,10 +2617,10 @@ function vnAddLayers() {
     S.gl.addLayer({id: 'vn-ward-line', type: 'line', source: 'vn-ward', minzoom: 9, paint: {'line-color': sat ? '#ffffff' : '#8a6d3b', 'line-width': 0.8, 'line-opacity': 0.85}});
     if (font) S.gl.addLayer({id: 'vn-ward-name', type: 'symbol', source: 'vn-ward', minzoom: 11, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 10}, paint: {'text-color': sat ? '#ffffff' : '#3a2a00', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
   }
-  if (!S.gl.getSource('vn-hq')) {
-    S.gl.addSource('vn-hq', {type: 'geojson', data: VN_HQ_URL});
-    S.gl.addLayer({id: 'vn-hq-dot', type: 'circle', source: 'vn-hq', minzoom: 8, paint: {'circle-radius': 3, 'circle-color': '#ffd166', 'circle-stroke-width': 1, 'circle-stroke-color': '#3a2a00'}});
-    if (font) S.gl.addLayer({id: 'vn-hq-name', type: 'symbol', source: 'vn-hq', minzoom: 11, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 10, 'text-offset': [0, 0.8], 'text-anchor': 'top'}, paint: {'text-color': sat ? '#ffffff' : '#3a2a00', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
+  if (!S.gl.getSource('vn-ubnd')) {
+    S.gl.addSource('vn-ubnd', {type: 'geojson', data: VN_UBND_URL});
+    S.gl.addLayer({id: 'vn-ubnd-dot', type: 'circle', source: 'vn-ubnd', minzoom: 8, paint: {'circle-radius': 4, 'circle-color': '#e53935', 'circle-stroke-width': 1.2, 'circle-stroke-color': '#ffffff'}});
+    if (font) S.gl.addLayer({id: 'vn-ubnd-name', type: 'symbol', source: 'vn-ubnd', minzoom: 11, layout: {'text-field': vnNameExpr(), 'text-font': font, 'text-size': 10, 'text-offset': [0, 0.9], 'text-anchor': 'top'}, paint: {'text-color': sat ? '#ffffff' : '#b71c1c', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
   }
 }
 function glDraw() {
