@@ -1,10 +1,10 @@
 name: Build VN geo data
 
-# Ghép dữ liệu cho bản đồ Bộ đàm, ghi vào gốc repo (GitHub Pages phục vụ):
-#   vn-provinces.geojson  34 tỉnh/thành, ranh giới       thanglequoc/vietnamese-provinces-database (MIT)
-#   vn-wards.geojson      3.321 xã/phường, ranh giới     cùng nguồn; loại và mã bưu chính từ HuyChuong (CC BY 4.0)
-#   vn-ubnd.geojson       UBND cấp xã/phường (điểm)      OpenStreetMap qua Overpass (ODbL, © OpenStreetMap contributors)
-#   vn-meta.json          nguồn, commit, số lượng, cảnh báo (nếu có)
+# Ghep du lieu cho ban do Bo dam, ghi vao goc repo (GitHub Pages phuc vu):
+#   vn-provinces.geojson  34 tinh/thanh sau sap nhap   thanglequoc/vietnamese-provinces-database (MIT)
+#   vn-wards.geojson      3.321 xa/phuong sau sap nhap thanglequoc; loai va ma buu chinh tu HuyChuong (CC BY 4.0)
+#   vn-ubnd.geojson       UBND cap xa/phuong (diem)     OpenStreetMap qua Overpass (ODbL); chi giu diem trong ranh sau sap nhap
+#   vn-meta.json          nguon, commit, so lieu, canh bao (neu co)
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Tải ranh giới tỉnh/xã và mã đơn vị
+      - name: Tai ranh gioi tinh/xa va ma don vi
         run: |
           set -e
           git clone --depth 1 --filter=blob:none --sparse https://github.com/thanglequoc/vietnamese-provinces-database.git src-tl
@@ -31,10 +31,10 @@ jobs:
             echo "SHA_TL=$(git -C src-tl rev-parse --short HEAD)"
             echo "SHA_HC=$(git -C src-hc rev-parse --short HEAD)"
           } >> "$GITHUB_ENV"
-          echo "Số thư mục tỉnh: $(ls src-tl/json/geojson | wc -l)"
+          echo "So thu muc tinh: $(ls src-tl/json/geojson | wc -l)"
           ls src-hc/data
 
-      - name: Tải UBND cấp xã/phường từ OpenStreetMap (Overpass)
+      - name: Tai UBND cap xa/phuong tu OpenStreetMap (Overpass)
         run: |
           cat > overpass.ql <<'OQL'
           [out:json][timeout:240];
@@ -58,20 +58,21 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Cài shapely
+      - name: Cai shapely
         run: pip install shapely
 
-      - name: Nối dữ liệu và ghi file
+      - name: Noi du lieu va ghi file
         env:
           SIMPLIFY_DEG: '0.0003'
         run: |
           python3 - src-tl/json/geojson src-hc/data overpass.json . <<'PY'
           import csv, glob, json, os, re, sys, time
-          from shapely.geometry import shape, mapping
+          from shapely.geometry import shape, mapping, Point
 
           TL, HC, OSM, OUT = sys.argv[1:5]
           TOL = float(os.environ.get('SIMPLIFY_DEG', '0.0003'))
           MIN_PROV, MIN_WARD = 30, 3000
+          NEAR_DEG = 0.0005
           NAME_RE = re.compile(r'(xã|phường|đặc khu|thị trấn)', re.IGNORECASE)
 
           def read_json(path):
@@ -101,7 +102,7 @@ jobs:
               m = mapping(s)
               return {'type': m['type'], 'coordinates': rnd(m['coordinates'])}
 
-          # 1. Tỉnh và xã/phường: thanglequoc (MIT)
+          # 1. Tinh va xa/phuong sau sap nhap: thanglequoc (MIT). Giu hinh hoc goc de noi UBND truoc khi rut gon.
           provs, wards = [], []
           for d in sorted(glob.glob(os.path.join(TL, '*'))):
               if not os.path.isdir(d):
@@ -113,7 +114,7 @@ jobs:
                   if pf:
                       break
               if not pf:
-                  print('Thiếu file tỉnh:', d)
+                  print('Thieu file tinh:', d)
                   continue
               pp = pf.get('properties') or {}
               pname = pp.get('name') or ''
@@ -127,16 +128,16 @@ jobs:
                   wards.append({'code': str(wp.get('code') or ft.get('id')), 'name': wp.get('name') or '',
                                 'fullName': wp.get('fullName') or wp.get('name') or '',
                                 'prov': pname, 'provCode': pcode, 'geom': shape(ft['geometry'])})
-          print('Tỉnh/thành:', len(provs), '| Xã/phường:', len(wards))
+          print('Tinh/thanh sau sap nhap:', len(provs), '| Xa/phuong sau sap nhap:', len(wards))
 
-          # 2. Mã và loại đơn vị: HuyChuong (CC BY 4.0)
+          # 2. Ma va loai don vi: HuyChuong (CC BY 4.0). Kiem tra khop ma voi thanglequoc.
           tinh_rows = {r['ma_tinh'].strip().zfill(2): r for r in read_csv(os.path.join(HC, 'tinh.csv'))}
           xa_rows = {r['ma_xa'].strip().zfill(5): r for r in read_csv(os.path.join(HC, 'xa.csv'))}
           tl_codes = {w['code'] for w in wards}
           both = len(tl_codes & set(xa_rows))
-          print('Mã xã: thanglequoc', len(tl_codes), '| HuyChuong', len(xa_rows), '| khớp', both)
+          print('Ma xa: thanglequoc', len(tl_codes), '| HuyChuong', len(xa_rows), '| khop', both)
           if both < 0.95 * max(len(tl_codes), len(xa_rows)):
-              sys.exit('Mã xã không khớp giữa hai nguồn')
+              sys.exit('Ma xa khong khop giua hai nguon')
           for w in wards:
               r = xa_rows.get(w['code'], {})
               w['loai'] = r.get('loai', '')
@@ -144,21 +145,25 @@ jobs:
           for p in provs:
               p['soXa'] = tinh_rows.get(p['code'].zfill(2), {}).get('so_don_vi_cap_xa', '')
 
-          # 3. UBND cấp xã/phường: OpenStreetMap (amenity=townhall) lấy qua Overpass. Thiếu thì vẫn xuất ranh.
+          # 3. UBND cap xa/phuong sau sap nhap: OSM (amenity=townhall) qua Overpass.
+          #    Chi giu diem nam trong mot xa/phuong sau sap nhap (hoac sat ranh, cach duoi 55 m).
+          #    Ten lay theo ranh moi, moi xa/phuong mot diem. Diem cu (khong nam trong ranh moi) bi bo.
+          bounds = [w['geom'].bounds for w in wards]
           ubnd_feats, ubnd_warn = [], ''
-          osm_total = osm_kept = osm_dup = 0
+          osm_total = osm_name = osm_out = osm_dup = 0
           osm_ts = ''
           try:
               osm = read_json(OSM)
               els = osm.get('elements', [])
               osm_ts = (osm.get('osm3s') or {}).get('timestamp_osm_base', '')
               osm_total = len(els)
-              seen = set()
+              used = set()
               for e in els:
                   tags = e.get('tags') or {}
                   name = (tags.get('name') or tags.get('name:vi') or tags.get('official_name') or '').strip()
                   if not name or not NAME_RE.search(name):
                       continue
+                  osm_name += 1
                   if e.get('type') == 'node':
                       lat, lon = e.get('lat'), e.get('lon')
                   else:
@@ -166,24 +171,40 @@ jobs:
                       lat, lon = c.get('lat'), c.get('lon')
                   if lat is None or lon is None:
                       continue
-                  key = (name.lower(), round(lat, 3), round(lon, 3))
-                  if key in seen:
+                  pt = Point(lon, lat)
+                  hit = None
+                  for i, (minx, miny, maxx, maxy) in enumerate(bounds):
+                      if minx <= lon <= maxx and miny <= lat <= maxy and wards[i]['geom'].intersects(pt):
+                          hit = i
+                          break
+                  if hit is None:
+                      best, bd = None, None
+                      for i, w in enumerate(wards):
+                          d = w['geom'].distance(pt)
+                          if bd is None or d < bd:
+                              best, bd = i, d
+                      if best is None or bd > NEAR_DEG:
+                          osm_out += 1
+                          continue
+                      hit = best
+                  w = wards[hit]
+                  if w['code'] in used:
                       osm_dup += 1
                       continue
-                  seen.add(key)
-                  osm_kept += 1
-                  ubnd_feats.append({'type': 'Feature', 'id': '%s/%s' % (e.get('type'), e.get('id')),
-                                     'properties': {'name': name},
+                  used.add(w['code'])
+                  ubnd_feats.append({'type': 'Feature', 'id': w['code'],
+                                     'properties': {'code': w['code'], 'name': w['fullName'],
+                                                    'osm': '%s/%s' % (e.get('type'), e.get('id'))},
                                      'geometry': {'type': 'Point', 'coordinates': [round(lon, 6), round(lat, 6)]}})
               if not els:
-                  ubnd_warn = 'Overpass không trả về UBND nào'
+                  ubnd_warn = 'Overpass khong tra ve UBND nao'
           except Exception as ex:
-              ubnd_warn = 'Không đọc được dữ liệu OSM: ' + str(ex)[:200]
+              ubnd_warn = 'Khong doc duoc du lieu OSM: ' + str(ex)[:200]
           if ubnd_warn:
-              print('CẢNH BÁO:', ubnd_warn)
-          print('OSM: tổng', osm_total, '| giữ xã/phường', osm_kept, '| trùng', osm_dup)
+              print('CANH BAO:', ubnd_warn)
+          print('OSM: tong', osm_total, '| co ten xa/phuong', osm_name, '| ngoai ranh sau sap nhap', osm_out, '| trung xa', osm_dup, '| giu', len(ubnd_feats))
 
-          # 4. Rút gọn hình học rồi ghi file.
+          # 4. Rut gon hinh hoc roi ghi file.
           prov_feats, ward_feats = [], []
           for p in provs:
               g = clean(p['geom'])
@@ -199,14 +220,14 @@ jobs:
                                                     'provCode': w['provCode'], 'loai': w['loai'], 'buuChinh': w['buuChinh']},
                                      'geometry': g})
           if len(prov_feats) < MIN_PROV or len(ward_feats) < MIN_WARD:
-              sys.exit('Dữ liệu ranh giới thiếu, không ghi file')
+              sys.exit('Du lieu ranh gioi thieu, khong ghi file')
           os.makedirs(OUT, exist_ok=True)
 
           def write(name, feats):
               path = os.path.join(OUT, name)
               with open(path, 'w', encoding='utf-8') as f:
                   json.dump({'type': 'FeatureCollection', 'features': feats}, f, ensure_ascii=False, separators=(',', ':'))
-              print(name, len(feats), 'đơn vị,', os.path.getsize(path) // 1024, 'KB')
+              print(name, len(feats), 'don vi,', os.path.getsize(path) // 1024, 'KB')
 
           write('vn-provinces.geojson', prov_feats)
           write('vn-wards.geojson', ward_feats)
@@ -215,11 +236,11 @@ jobs:
               'tao_luc': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()),
               'nguon': {
                   'ranh_tinh_xa': {'repo': 'thanglequoc/vietnamese-provinces-database', 'commit': os.environ.get('SHA_TL', ''), 'giay_phep': 'MIT'},
-                  'ubnd': {'repo': 'OpenStreetMap qua Overpass API, thẻ amenity=townhall', 'ngay_du_lieu': osm_ts, 'giay_phep': 'ODbL 1.0', 'ghi_nguon': '© OpenStreetMap contributors'},
-                  'ma_loai_buu_chinh': {'repo': 'HuyChuong/vietnam-administrative-units', 'commit': os.environ.get('SHA_HC', ''), 'giay_phep': 'CC BY 4.0', 'ghi_nguon': 'Nguồn: Địa Chỉ Việt (diachiviet.com), dữ liệu mở đơn vị hành chính, CC BY 4.0'},
+                  'ubnd': {'repo': 'OpenStreetMap qua Overpass API, amenity=townhall, chi giu diem trong xa/phuong sau sap nhap', 'ngay_du_lieu': osm_ts, 'giay_phep': 'ODbL 1.0', 'ghi_nguon': '© OpenStreetMap contributors'},
+                  'ma_loai_buu_chinh': {'repo': 'HuyChuong/vietnam-administrative-units', 'commit': os.environ.get('SHA_HC', ''), 'giay_phep': 'CC BY 4.0', 'ghi_nguon': 'Nguon: Dia Chi Viet (diachiviet.com), du lieu mo don vi hanh chinh, CC BY 4.0'},
               },
               'so_tinh': len(prov_feats), 'so_xa': len(ward_feats), 'so_ubnd': len(ubnd_feats),
-              'osm_tong_phan_tu': osm_total, 'osm_trung': osm_dup,
+              'osm_tong_phan_tu': osm_total, 'osm_co_ten_xa_phuong': osm_name, 'osm_ngoai_ranh_sau_sap_nhap': osm_out, 'osm_trung_xa': osm_dup,
               'canh_bao': ubnd_warn,
           }
           with open(os.path.join(OUT, 'vn-meta.json'), 'w', encoding='utf-8') as f:
@@ -227,14 +248,14 @@ jobs:
           print('Xong')
           PY
 
-      - name: Lưu vào repo nếu có thay đổi
+      - name: Luu vao repo neu co thay doi
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add vn-provinces.geojson vn-wards.geojson vn-ubnd.geojson vn-meta.json
           if git diff --cached --quiet; then
-            echo "Không có thay đổi"
+            echo "Khong co thay doi"
           else
-            git commit -m "Cập nhật ranh giới và UBND cấp xã"
+            git commit -m "Cap nhat ranh gioi sau sap nhap va UBND"
             git push
           fi
