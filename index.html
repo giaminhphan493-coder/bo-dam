@@ -2615,30 +2615,59 @@ function vnAddArchipelago() {
   S.gl.addSource('vn-arch', {type: 'geojson', data: VN_ARCH});
   S.gl.addLayer({id: 'vn-arch-name', type: 'symbol', source: 'vn-arch', minzoom: 3, layout: {'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true, 'text-max-width': 12}, paint: {'text-color': sat ? '#ffffff' : '#b71c1c', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
 }
-// Dong ghi nguon hien trang thai du lieu ranh sau sap nhap (HEAD, khong qua cache)
-function vnCheckData() {
-  var set = function (ok) { S.vnStatus = ok ? 'Ranh 34 tỉnh: có dữ liệu' : 'Ranh 34 tỉnh: CHƯA CÓ, chạy workflow'; };
-  fetch('vn-provinces.geojson', {method: 'HEAD', cache: 'no-store'}).then(function (r) { set(r.ok); }).catch(function () { set(false); });
+// So hieu ban app: hien tren dong ghi nguon de biet dien thoai dang chay ban moi
+var APP_BUILD = 'b9';
+var VN_FILES = {prov: 'vn-provinces.geojson', ward: 'vn-wards.geojson', ubnd: 'vn-ubnd.geojson'};
+// Duong dan tuyet doi: khong phu thuoc cach trinh duyet hieu duong dan tuong doi
+function vnUrl(key) { return new URL(VN_FILES[key], location.href).href; }
+// Kiem tra file co ton tai (HEAD, khong qua cache). Ket qua: ma HTTP; 0 = dang kiem tra; -1 = mat mang
+function vnProbe() {
+  S.vnHead = S.vnHead || {};
+  Object.keys(VN_FILES).forEach(function (key) {
+    if (S.vnHead[key] !== undefined) return;
+    S.vnHead[key] = 0;
+    fetch(vnUrl(key), {method: 'HEAD', cache: 'no-store'})
+      .then(function (r) { S.vnHead[key] = r.status; })
+      .catch(function () { S.vnHead[key] = -1; });
+  });
+}
+// MapLibre bao khi mot nguon da tai xong
+function vnOnSourceData(e) {
+  S.vnLoaded = S.vnLoaded || {};
+  if (e.isSourceLoaded && e.sourceId && e.sourceId.indexOf('vn-') === 0) S.vnLoaded[e.sourceId] = true;
+}
+// Dong trang thai tren dong ghi nguon
+function vnStatus() {
+  const H = S.vnHead || {}, L = S.vnLoaded || {};
+  const part = function (key, name) {
+    const st = H[key];
+    if (st === undefined || st === 0) return name + ' ...';
+    if (st < 0 || st >= 400) return name + ' LỖI ' + (st < 0 ? 'mạng' : st);
+    return L['vn-' + key] ? name + ' OK' : name + ' đang tải';
+  };
+  return '[' + APP_BUILD + '] ' + part('prov', 'Tỉnh') + ' · ' + part('ward', 'Xã') + ' · ' + part('ubnd', 'UBND');
 }
 function vnAddLayers() {
   if (!S.gl || !S.gl.isStyleLoaded()) return;
+  S.vnLoaded = S.vnLoaded || {};
+  if (!S.vnListening) { S.vnListening = true; S.gl.on('sourcedata', vnOnSourceData); }
   vnHideBaseAdmin();
   vnAddArchipelago();
-  vnCheckData();
+  vnProbe();
   const sat = !!S.mapSat, font = vnFont(), bold = ['Noto Sans Bold'];
   const ink = sat ? '#ffffff' : '#2b1a4a', halo = sat ? 'rgba(0,0,0,0.85)' : '#ffffff';
   if (!S.gl.getSource('vn-prov')) {
-    S.gl.addSource('vn-prov', {type: 'geojson', data: VN_PROV_URL});
+    S.gl.addSource('vn-prov', {type: 'geojson', data: vnUrl('prov')});
     S.gl.addLayer({id: 'vn-prov-line', type: 'line', source: 'vn-prov', paint: {'line-color': sat ? '#ffffff' : '#6a3d9a', 'line-width': 1.5}});
     S.gl.addLayer({id: 'vn-prov-name', type: 'symbol', source: 'vn-prov', minzoom: 4, layout: {'text-field': ['coalesce', ['get', 'name'], ''], 'text-font': bold, 'text-size': 12, 'text-transform': 'uppercase', 'text-max-width': 8}, paint: {'text-color': ink, 'text-halo-color': halo, 'text-halo-width': 1.5}});
   }
   if (!S.gl.getSource('vn-ward')) {
-    S.gl.addSource('vn-ward', {type: 'geojson', data: VN_WARD_URL});
+    S.gl.addSource('vn-ward', {type: 'geojson', data: vnUrl('ward')});
     S.gl.addLayer({id: 'vn-ward-line', type: 'line', source: 'vn-ward', minzoom: 7, paint: {'line-color': sat ? '#ffffff' : '#8a6d3b', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.4, 12, 1.0], 'line-opacity': 0.85}});
     S.gl.addLayer({id: 'vn-ward-name', type: 'symbol', source: 'vn-ward', minzoom: 9, layout: {'text-field': ['coalesce', ['get', 'fullName'], ['get', 'name'], ''], 'text-font': font, 'text-size': 10, 'text-max-width': 7}, paint: {'text-color': sat ? '#ffffff' : '#3a2a00', 'text-halo-color': halo, 'text-halo-width': 1.5}});
   }
   if (!S.gl.getSource('vn-ubnd')) {
-    S.gl.addSource('vn-ubnd', {type: 'geojson', data: VN_UBND_URL});
+    S.gl.addSource('vn-ubnd', {type: 'geojson', data: vnUrl('ubnd')});
     S.gl.addLayer({id: 'vn-ubnd-dot', type: 'circle', source: 'vn-ubnd', minzoom: 8, paint: {'circle-radius': 4, 'circle-color': '#e53935', 'circle-stroke-width': 1.2, 'circle-stroke-color': '#ffffff'}});
   }
 }
@@ -2701,7 +2730,7 @@ function lcdRender() {
   lcd.classList.toggle('gl', !!glOn);
   if (glOn && !S.glWasOn && S.gl) S.gl.resize();
   S.glWasOn = !!glOn;
-  if (mode === 'map') $('lcdAttr').textContent = (glOn ? (S.mapSat ? ATTR_SAT : ATTR_STREET) : (S.mapSat ? ATTR_SAT : 'OpenStreetMap')) + (S.vnStatus ? ' · ' + S.vnStatus : '');
+  if (mode === 'map') $('lcdAttr').textContent = vnStatus() + ' | ' + (glOn ? (S.mapSat ? ATTR_SAT : ATTR_STREET) : (S.mapSat ? ATTR_SAT : 'OpenStreetMap'));
   if (mode === 'cam') { if (!S.camLive) $('sub').textContent = tr('ĐANG MỞ CAMERA…'); return; }
   if (!mode) return;
   const cv = $('lcdCv'); if (!cv) return;
