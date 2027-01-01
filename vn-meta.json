@@ -1,5 +1,5 @@
 {
- "tao_luc": "2027-01-01 11:49 UTC",
+ "tao_luc": "2027-01-01 12:13 UTC",
  "nguon": {
   "ranh_tinh_xa": {
    "repo": "thanglequoc/vietnamese-provinces-database (dữ liệu từ sapnhap.bando.com.vn)",
@@ -8,9 +8,9 @@
   },
   "ubnd": {
    "nguon": "OSM (Overpass)",
-   "ngay_du_lieu_osm": "2027-01-01T11:47:50Z",
+   "ngay_du_lieu_osm": "2027-01-01T12:12:10Z",
    "giay_phep_osm": "ODbL 1.0",
-   "ghi_nguon": "© OpenStreetMap contributors (nếu dùng OSM)"
+   "ghi_chu": "Trụ sở: Free-GIS-Data (nguyenduy1133), dùng công khai, cần ghi nguồn; OSM: © OpenStreetMap contributors"
   },
   "ma_loai_buu_chinh": {
    "repo": "HuyChuong/vietnam-administrative-units",
@@ -22,7 +22,7 @@
  "so_tinh": 34,
  "so_xa": 3321,
  "so_ubnd": 502,
- "ubnd_ngoai_ranh_sau_sap_nhap": 0,
- "ubnd_trung_xa": 283,
+ "ubnd_ngoai_ranh": 0,
+ "ubnd_trung": 283,
  "canh_bao": ""
 }
