@@ -2062,7 +2062,7 @@ function tune(d) {
 }
 function adjust(d) {
   if (S.menu === 13) return toggleNoGps();
-  if (S.menu === 9) { S.mapZ = clamp(S.mapZ + d, Math.ceil(mapMinZoom(mapHome().lat)), 19); return show(); }
+  if (S.menu === 9) { S.mapZ = clamp(S.mapZ + d, Math.ceil(mapMinZoom(mapHome().lat)), 24); return show(); }
   if (S.menu === 12) { const M = ['auto', 'net', 'near']; S.mode = M[(M.indexOf(S.mode) + (d > 0 ? 1 : 2) + 3) % 3]; LS('bd.mode', S.mode); return applyMode(); }
   if (S.menu === 8) {
     const dg = [Math.floor(S.uDraft / 100) % 10, Math.floor(S.uDraft / 10) % 10, S.uDraft % 10];
@@ -2466,7 +2466,7 @@ function mapItems() {
 // Thu nho ban do de tat ca may chia se deu nam trong khung hinh
 var MAP_BOX = {w: 362, h: 88};   // vung ban do nam giua dong tren va dong duoi cua LCD
 var MAP_BOX = {w: 362, h: 88};   // vung ban do nam giua dong tren va dong duoi cua LCD
-function viewZoom() { return S.mapZ; }
+function viewZoom() { return Math.min(19, S.mapZ); }
 function mapFooter() {
   if (!S.loc) return tr('Đang lấy vị trí của bạn…');
   const items = mapItems();
@@ -2632,7 +2632,7 @@ function glDraw() {
       S.gl = new maplibregl.Map({
         container: $('lcdGl'), style: S.mapSat ? SAT_STYLE : STREET_STYLE,
         center: [home.lng, home.lat], zoom: Math.max(Math.ceil(mapMinZoom(home.lat)), S.mapZ),
-        minZoom: mapMinZoom(home.lat), maxZoom: 19, attributionControl: false,
+        minZoom: mapMinZoom(home.lat), maxZoom: 24, attributionControl: false,
         dragRotate: false, pitchWithRotate: false, maxPitch: 0
       });
     } catch (e) { S.gl = null; S.glState = -1; return false; }
@@ -2648,7 +2648,7 @@ function glDraw() {
     if (S.gl.touchZoomRotate && S.gl.touchZoomRotate.disableRotation) S.gl.touchZoomRotate.disableRotation();
   }
   if (S.glSat !== S.mapSat) { S.gl.setStyle(S.mapSat ? SAT_STYLE : STREET_STYLE); S.glSat = S.mapSat; }
-  if (Math.round(S.gl.getZoom()) !== S.mapZ) S.gl.easeTo({zoom: S.mapZ, duration: 250});
+  if (!(S.gl.isMoving && S.gl.isMoving()) && Math.round(S.gl.getZoom()) !== S.mapZ) S.gl.easeTo({zoom: S.mapZ, duration: 250});
   glMarkers();
   return true;
 }
