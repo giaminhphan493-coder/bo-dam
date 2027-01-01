@@ -1,10 +1,10 @@
 name: Build VN geo data
 
-# Ghép dữ liệu cho bản đồ Bộ đàm, ghi vào gốc repo (GitHub Pages phục vụ):
-#   vn-provinces.geojson  34 tỉnh/thành sau sáp nhập    thanglequoc/vietnamese-provinces-database (MIT, từ sapnhap.bando.com.vn)
-#   vn-wards.geojson      3.321 xã/phường sau sáp nhập  cùng nguồn; loại và mã bưu chính từ HuyChuong (CC BY 4.0)
-#   vn-ubnd.geojson       UBND cấp xã/phường (điểm)     ưu tiên ubnd-chinh-thuc.geojson ở gốc repo; nếu không có thì OpenStreetMap qua Overpass
-#   vn-meta.json          nguồn, commit, số lượng, cảnh báo (nếu có)
+# Ghep du lieu cho ban do Bo dam, ghi vao goc repo (GitHub Pages phuc vu):
+#   vn-provinces.geojson  34 tinh/thanh sau sap nhap    thanglequoc/vietnamese-provinces-database (MIT)
+#   vn-wards.geojson      3.321 xa/phuong sau sap nhap  thanglequoc; loai va ma buu chinh tu HuyChuong (CC BY 4.0)
+#   vn-ubnd.geojson       tru so UBND cap xa/phuong     Free-GIS-Data (3.321 diem); du phong: OSM qua Overpass
+#   vn-meta.json          nguon, commit, so lieu, canh bao
 
 on:
   workflow_dispatch:
@@ -34,7 +34,20 @@ jobs:
           echo "So thu muc tinh: $(ls src-tl/json/geojson | wc -l)"
           ls src-hc/data
 
-      - name: Tai UBND cap xa/phuong tu OpenStreetMap (Overpass)
+      - name: Tai truso UBND cap xa (Free-GIS-Data)
+        run: |
+          git clone --depth 1 --filter=blob:none --no-checkout https://github.com/nguyenduy1133/Free-GIS-Data.git src-fg || true
+          if [ -d src-fg/.git ]; then
+            cd src-fg
+            P=$(git ls-tree -r --name-only HEAD | grep -i 'commune_headquarters\.geojson$' | grep '2025' | head -1)
+            if [ -z "$P" ]; then P=$(git ls-tree -r --name-only HEAD | grep -i 'commune_headquarters\.geojson$' | head -1); fi
+            echo "Truso file: $P"
+            if [ -n "$P" ]; then git checkout HEAD -- "$P" || true; fi
+            cd ..
+          fi
+          find src-fg -iname 'commune_headquarters*' 2>/dev/null || true
+
+      - name: Tai UBND tu OpenStreetMap (du phong)
         run: |
           cat > overpass.ql <<'OQL'
           [out:json][timeout:240];
@@ -64,6 +77,7 @@ jobs:
       - name: Noi du lieu va ghi file
         env:
           SIMPLIFY_DEG: '0.0003'
+          FG_DIR: src-fg
         run: |
           python3 - src-tl/json/geojson src-hc/data overpass.json . <<'PY'
           import csv, glob, json, os, re, sys, time
@@ -71,8 +85,10 @@ jobs:
 
           TL, HC, OSM, OUT = sys.argv[1:5]
           TOL = float(os.environ.get('SIMPLIFY_DEG', '0.0003'))
+          FG_DIR = os.environ.get('FG_DIR', '')
           MIN_PROV, MIN_WARD = 30, 3000
-          NEAR_DEG = 0.0005
+          NEAR_OSM = 0.0005
+          NEAR_HQ = 0.01
           NAME_RE = re.compile(r'(xã|phường|đặc khu|thị trấn)', re.IGNORECASE)
           OFFICIAL = os.path.join(OUT, 'ubnd-chinh-thuc.geojson')
 
@@ -97,7 +113,6 @@ jobs:
               return [rnd(x) for x in c]
 
           def clean(geom):
-              # Dao nho (Hoàng Sa, Trường Sa) có thể mất hết khi rút gọn: giảm ngưỡng; nếu vẫn mất thì giữ nguyên hình học
               s = geom.simplify(TOL, preserve_topology=True)
               if s.is_empty:
                   s = geom.simplify(TOL / 10, preserve_topology=True)
@@ -106,7 +121,16 @@ jobs:
               m = mapping(s)
               return {'type': m['type'], 'coordinates': rnd(m['coordinates'])}
 
-          # 1. Tỉnh và xã/phường sau sáp nhập: thanglequoc (MIT)
+          def find_file(root, name):
+              if not root or not os.path.isdir(root):
+                  return None
+              for dp, dn, fn in os.walk(root):
+                  for f in fn:
+                      if f.lower() == name.lower():
+                          return os.path.join(dp, f)
+              return None
+
+          # 1. Tinh va xa/phuong sau sap nhap: thanglequoc (MIT)
           provs, wards = [], []
           for d in sorted(glob.glob(os.path.join(TL, '*'))):
               if not os.path.isdir(d):
@@ -134,7 +158,7 @@ jobs:
                                 'prov': pname, 'provCode': pcode, 'geom': shape(ft['geometry'])})
           print('Tỉnh/thành sau sáp nhập:', len(provs), '| Xã/phường sau sáp nhập:', len(wards))
 
-          # 2. Mã và loại đơn vị: HuyChuong (CC BY 4.0)
+          # 2. Ma va loai don vi: HuyChuong (CC BY 4.0)
           tinh_rows = {r['ma_tinh'].strip().zfill(2): r for r in read_csv(os.path.join(HC, 'tinh.csv'))}
           xa_rows = {r['ma_xa'].strip().zfill(5): r for r in read_csv(os.path.join(HC, 'xa.csv'))}
           tl_codes = {w['code'] for w in wards}
@@ -149,81 +173,123 @@ jobs:
           for p in provs:
               p['soXa'] = tinh_rows.get(p['code'].zfill(2), {}).get('so_don_vi_cap_xa', '')
 
-          # 3. Vị trí UBND cấp xã/phường sau sáp nhập.
-          #    Ưu tiên file chính thức ubnd-chinh-thuc.geojson ở gốc repo (nếu có); nếu không thì OSM (amenity=townhall) qua Overpass.
-          #    Chỉ giữ điểm nằm trong một xã/phường sau sáp nhập; tên lấy theo ranh mới.
-          cands, ubnd_src, ubnd_warn = [], 'OSM (Overpass)', ''
+          # 3. UBND: uu tien file chinh thuc; sau do Free-GIS-Data (toan quoc); du phong OSM.
+          wards_bounds = [w['geom'].bounds for w in wards]
+
+          def join_points(cands, near_tol, unique_ward):
+              feats, out_n, dup_n = [], 0, 0
+              used_w, used_xy = set(), set()
+              for lat, lon, ref in cands:
+                  kxy = (round(lon, 6), round(lat, 6))
+                  if kxy in used_xy:
+                      dup_n += 1
+                      continue
+                  pt = Point(lon, lat)
+                  hit = None
+                  for i, (minx, miny, maxx, maxy) in enumerate(wards_bounds):
+                      if minx <= lon <= maxx and miny <= lat <= maxy and wards[i]['geom'].intersects(pt):
+                          hit = i
+                          break
+                  if hit is None:
+                      best, bd = None, None
+                      for i, w in enumerate(wards):
+                          d = w['geom'].distance(pt)
+                          if bd is None or d < bd:
+                              best, bd = i, d
+                      if best is None or bd > near_tol:
+                          out_n += 1
+                          continue
+                      hit = best
+                  w = wards[hit]
+                  if unique_ward:
+                      if w['code'] in used_w:
+                          dup_n += 1
+                          continue
+                      used_w.add(w['code'])
+                  used_xy.add(kxy)
+                  feats.append({'type': 'Feature', 'id': w['code'],
+                                'properties': {'code': w['code'], 'name': w['fullName'], 'ref': ref},
+                                'geometry': {'type': 'Point', 'coordinates': [round(lon, 6), round(lat, 6)]}})
+              return feats, out_n, dup_n
+
+          def read_osm():
+              osm = read_json(OSM)
+              els = osm.get('elements', [])
+              ts = (osm.get('osm3s') or {}).get('timestamp_osm_base', '')
+              out, named = [], 0
+              for e in els:
+                  tags = e.get('tags') or {}
+                  name = (tags.get('name') or tags.get('name:vi') or tags.get('official_name') or '').strip()
+                  if not name or not NAME_RE.search(name):
+                      continue
+                  named += 1
+                  if e.get('type') == 'node':
+                      lat, lon = e.get('lat'), e.get('lon')
+                  else:
+                      c = e.get('center') or {}
+                      lat, lon = c.get('lat'), c.get('lon')
+                  if lat is None or lon is None:
+                      continue
+                  out.append((lat, lon, '%s/%s' % (e.get('type'), e.get('id'))))
+              return out, len(els), named, ts
+
+          ubnd_feats, ubnd_src, ubnd_warn = [], '', ''
+          out_n = dup_n = 0
+          osm_total = osm_named = 0
+          osm_ts = ''
+          # a. File chinh thuc (neu nguoi dung cung cap)
           if os.path.exists(OFFICIAL):
               try:
+                  cands = []
                   for ft in read_json(OFFICIAL).get('features', []):
                       g = ft.get('geometry') or {}
                       if g.get('type') == 'Point':
                           cands.append((g['coordinates'][1], g['coordinates'][0], 'chinh-thuc/' + str(ft.get('id') or '')))
                   if cands:
+                      ubnd_feats, out_n, dup_n = join_points(cands, NEAR_HQ, False)
                       ubnd_src = 'chinh thuc (' + os.path.basename(OFFICIAL) + ')'
               except Exception as ex:
                   ubnd_warn = 'Không đọc được ubnd-chinh-thuc.geojson: ' + str(ex)[:150]
-                  cands = []
-          osm_total = osm_name = 0
-          osm_ts = ''
-          if not cands:
-              try:
-                  osm = read_json(OSM)
-                  els = osm.get('elements', [])
-                  osm_ts = (osm.get('osm3s') or {}).get('timestamp_osm_base', '')
-                  osm_total = len(els)
-                  for e in els:
-                      tags = e.get('tags') or {}
-                      name = (tags.get('name') or tags.get('name:vi') or tags.get('official_name') or '').strip()
-                      if not name or not NAME_RE.search(name):
-                          continue
-                      osm_name += 1
-                      if e.get('type') == 'node':
-                          lat, lon = e.get('lat'), e.get('lon')
+          # b. Free-GIS-Data: tru so UBND cap xa tren toan quoc
+          if not ubnd_feats:
+              hq_path = find_file(FG_DIR, 'Commune_headquarters.geojson')
+              if hq_path is None:
+                  print('Không thấy Commune_headquarters.geojson trong', FG_DIR or '(không có thư mục)')
+              else:
+                  try:
+                      cands = []
+                      for ft in read_json(hq_path).get('features', []):
+                          g = ft.get('geometry') or {}
+                          if g.get('type') == 'Point':
+                              cands.append((g['coordinates'][1], g['coordinates'][0], 'hq/' + str(ft.get('id') or '')))
+                          elif g.get('type') == 'MultiPoint' and g.get('coordinates'):
+                              c = g['coordinates'][0]
+                              cands.append((c[1], c[0], 'hq/' + str(ft.get('id') or '')))
+                      feats, o, d = join_points(cands, NEAR_HQ, False)
+                      rate = len(feats) / max(1, len(cands))
+                      print('Trụ sở Free-GIS-Data: điểm', len(cands), '| khớp', len(feats), '| ngoài ranh', o, '| trùng', d)
+                      if rate >= 0.5:
+                          ubnd_feats, out_n, dup_n = feats, o, d
+                          ubnd_src = 'Free-GIS-Data (Commune_headquarters.geojson)'
                       else:
-                          c = e.get('center') or {}
-                          lat, lon = c.get('lat'), c.get('lon')
-                      if lat is None or lon is None:
-                          continue
-                      cands.append((lat, lon, '%s/%s' % (e.get('type'), e.get('id'))))
-                  if not els:
+                          ubnd_warn = 'Trụ sở Free-GIS-Data khớp kém (%d%%), dùng OSM' % int(rate * 100)
+                  except Exception as ex:
+                      ubnd_warn = 'Không đọc được Commune_headquarters: ' + str(ex)[:150]
+          # c. OSM (du phong)
+          if not ubnd_feats:
+              try:
+                  cands, osm_total, osm_named, osm_ts = read_osm()
+                  ubnd_feats, out_n, dup_n = join_points(cands, NEAR_OSM, True)
+                  ubnd_src = 'OSM (Overpass)'
+                  if not cands and not ubnd_warn:
                       ubnd_warn = 'Overpass không trả về UBND nào'
               except Exception as ex:
-                  ubnd_warn = 'Không đọc được dữ liệu OSM: ' + str(ex)[:200]
-          bounds = [w['geom'].bounds for w in wards]
-          ubnd_feats = []
-          out_n = dup_n = 0
-          used = set()
-          for lat, lon, ref in cands:
-              pt = Point(lon, lat)
-              hit = None
-              for i, (minx, miny, maxx, maxy) in enumerate(bounds):
-                  if minx <= lon <= maxx and miny <= lat <= maxy and wards[i]['geom'].intersects(pt):
-                      hit = i
-                      break
-              if hit is None:
-                  best, bd = None, None
-                  for i, w in enumerate(wards):
-                      d = w['geom'].distance(pt)
-                      if bd is None or d < bd:
-                          best, bd = i, d
-                  if best is None or bd > NEAR_DEG:
-                      out_n += 1
-                      continue
-                  hit = best
-              w = wards[hit]
-              if w['code'] in used:
-                  dup_n += 1
-                  continue
-              used.add(w['code'])
-              ubnd_feats.append({'type': 'Feature', 'id': w['code'],
-                                 'properties': {'code': w['code'], 'name': w['fullName'], 'ref': ref},
-                                 'geometry': {'type': 'Point', 'coordinates': [round(lon, 6), round(lat, 6)]}})
+                  ubnd_warn = (ubnd_warn + ' | ' if ubnd_warn else '') + 'Không đọc được OSM: ' + str(ex)[:150]
           if ubnd_warn:
               print('CẢNH BÁO:', ubnd_warn)
-          print('UBND nguồn:', ubnd_src, '| điểm đầu vào:', len(cands), '| ngoài ranh sau sáp nhập:', out_n, '| trùng xã:', dup_n, '| giữ:', len(ubnd_feats))
+          print('UBND nguồn:', ubnd_src or 'không có', '| giữ:', len(ubnd_feats), '| ngoài ranh sau sáp nhập:', out_n, '| trùng:', dup_n)
 
-          # 4. Rút gọn hình học rồi ghi file.
+          # 4. Rut gon hinh hoc roi ghi file.
           prov_feats, ward_feats = [], []
           for p in provs:
               prov_feats.append({'type': 'Feature', 'id': p['code'],
@@ -254,11 +320,11 @@ jobs:
               'tao_luc': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()),
               'nguon': {
                   'ranh_tinh_xa': {'repo': 'thanglequoc/vietnamese-provinces-database (dữ liệu từ sapnhap.bando.com.vn)', 'commit': os.environ.get('SHA_TL', ''), 'giay_phep': 'MIT'},
-                  'ubnd': {'nguon': ubnd_src, 'ngay_du_lieu_osm': osm_ts, 'giay_phep_osm': 'ODbL 1.0', 'ghi_nguon': '© OpenStreetMap contributors (nếu dùng OSM)'},
+                  'ubnd': {'nguon': ubnd_src or 'không có', 'ngay_du_lieu_osm': osm_ts, 'giay_phep_osm': 'ODbL 1.0', 'ghi_chu': 'Trụ sở: Free-GIS-Data (nguyenduy1133), dùng công khai, cần ghi nguồn; OSM: © OpenStreetMap contributors'},
                   'ma_loai_buu_chinh': {'repo': 'HuyChuong/vietnam-administrative-units', 'commit': os.environ.get('SHA_HC', ''), 'giay_phep': 'CC BY 4.0', 'ghi_nguon': 'Nguồn: Địa Chỉ Việt (diachiviet.com), dữ liệu mở đơn vị hành chính, CC BY 4.0'},
               },
               'so_tinh': len(prov_feats), 'so_xa': len(ward_feats), 'so_ubnd': len(ubnd_feats),
-              'ubnd_ngoai_ranh_sau_sap_nhap': out_n, 'ubnd_trung_xa': dup_n,
+              'ubnd_ngoai_ranh': out_n, 'ubnd_trung': dup_n,
               'canh_bao': ubnd_warn,
           }
           with open(os.path.join(OUT, 'vn-meta.json'), 'w', encoding='utf-8') as f:
@@ -274,6 +340,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Khong co thay doi"
           else
-            git commit -m "Cap nhat ranh gioi sau sap nhap va UBND"
+            git commit -m "Cap nhat ranh gioi va truso UBND"
             git push
           fi
