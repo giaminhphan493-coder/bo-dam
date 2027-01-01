@@ -1,5 +1,5 @@
 {
- "tao_luc": "2027-01-01 01:02 UTC",
+ "tao_luc": "2027-01-01 06:10 UTC",
  "nguon": {
   "ranh_tinh_xa": {
    "repo": "thanglequoc/vietnamese-provinces-database",
@@ -7,8 +7,8 @@
    "giay_phep": "MIT"
   },
   "ubnd": {
-   "repo": "OpenStreetMap qua Overpass API, thẻ amenity=townhall",
-   "ngay_du_lieu": "2027-01-01T01:00:50Z",
+   "repo": "OpenStreetMap qua Overpass API, amenity=townhall, chi giu diem trong xa/phuong sau sap nhap",
+   "ngay_du_lieu": "2027-01-01T06:08:21Z",
    "giay_phep": "ODbL 1.0",
    "ghi_nguon": "© OpenStreetMap contributors"
   },
@@ -16,13 +16,15 @@
    "repo": "HuyChuong/vietnam-administrative-units",
    "commit": "17bc7dd",
    "giay_phep": "CC BY 4.0",
-   "ghi_nguon": "Nguồn: Địa Chỉ Việt (diachiviet.com), dữ liệu mở đơn vị hành chính, CC BY 4.0"
+   "ghi_nguon": "Nguon: Dia Chi Viet (diachiviet.com), du lieu mo don vi hanh chinh, CC BY 4.0"
   }
  },
  "so_tinh": 34,
  "so_xa": 3321,
- "so_ubnd": 778,
+ "so_ubnd": 502,
  "osm_tong_phan_tu": 1060,
- "osm_trung": 7,
+ "osm_co_ten_xa_phuong": 785,
+ "osm_ngoai_ranh_sau_sap_nhap": 0,
+ "osm_trung_xa": 283,
  "canh_bao": ""
 }
