@@ -2528,10 +2528,9 @@ var STREET_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 var SAT_STYLE = {
   version: 8,
   sources: {
-    imagery: {type: 'raster', tiles: ['https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics'},
-    labels: {type: 'raster', tiles: ['https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19, attribution: 'Esri, HERE, Garmin, © OpenStreetMap contributors'}
+    imagery: {type: 'raster', tiles: ['https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics'}
   },
-  layers: [{id: 'imagery', type: 'raster', source: 'imagery'}, {id: 'labels', type: 'raster', source: 'labels'}]
+  layers: [{id: 'imagery', type: 'raster', source: 'imagery'}]
 };
 var glMk = {};
 function glEnsure() {
@@ -2586,21 +2585,10 @@ function vnFont() {
   } catch (e) {}
   return null;
 }
-// Ranh va ten cap tinh, huyen, xa cua nen ban do (OpenStreetMap) la du lieu truoc sap nhap: an di, chi giu ranh quoc gia.
-// Ranh 34 tinh va 3.321 xa/phuong sau sap nhap duoc ve rieng (vn-prov, vn-ward, vn-ubnd).
-var VN_HIDE_PLACE = ['town', 'village', 'hamlet', 'suburb', 'quarter', 'neighbourhood', 'isolated_dwelling', 'farm', 'state', 'province'];
-function vnFilterVals(f, key, out) {
-  if (!Array.isArray(f)) return out;
-  if (f[0] === 'all' || f[0] === 'any') { f.slice(1).forEach(function (x) { vnFilterVals(x, key, out); }); return out; }
-  var isKey = function (x) { return x === key || (Array.isArray(x) && x[0] === 'get' && x[1] === key); };
-  if (f[0] === '==' && isKey(f[1])) out.push(f[2]);
-  if (f[0] === 'in' && isKey(f[1])) {
-    f.slice(2).forEach(function (v) {
-      if (Array.isArray(v) && v[0] === 'literal') out.push.apply(out, v[1]); else out.push(v);
-    });
-  }
-  return out;
-}
+// Nen ban do OpenStreetMap con ranh va ten cu (tinh cu, quan/huyen, thi tran, xa cu).
+// Ghi de bo loc cua cac lop do, khong phu thuoc cach viet bo loc cu:
+// ranh chi giu ranh quoc gia (admin_level 2); ten chi giu quoc gia, thu do, thanh pho, dao.
+var VN_KEEP_PLACE = ['country', 'capital', 'city', 'island'];
 function vnHideBaseAdmin() {
   if (!S.gl || !S.gl.getStyle) return;
   var layers = [];
@@ -2608,18 +2596,28 @@ function vnHideBaseAdmin() {
   layers.forEach(function (l) {
     try {
       if (l['source-layer'] === 'boundary' && l.type === 'line') {
-        var lv = vnFilterVals(l.filter, 'admin_level', []);
-        if (lv.length && lv.every(function (v) { return Number(v) !== 2; })) S.gl.setLayoutProperty(l.id, 'visibility', 'none');
+        S.gl.setFilter(l.id, ['==', ['get', 'admin_level'], 2]);
       } else if (l['source-layer'] === 'place' && l.type === 'symbol') {
-        var cv = vnFilterVals(l.filter, 'class', []);
-        if (cv.length && cv.every(function (v) { return VN_HIDE_PLACE.indexOf(v) >= 0; })) S.gl.setLayoutProperty(l.id, 'visibility', 'none');
+        S.gl.setFilter(l.id, ['in', ['get', 'class'], ['literal', VN_KEEP_PLACE]]);
       }
     } catch (e) {}
   });
 }
+// Hai quan dao: Hoang Sa (Da Nang) va Truong Sa (Khanh Hoa) co nhan rieng de nhin thay ca o muc xa
+var VN_ARCH = {type: 'FeatureCollection', features: [
+  {type: 'Feature', properties: {name: 'QUẦN ĐẢO HOÀNG SA · ĐÀ NẴNG'}, geometry: {type: 'Point', coordinates: [112.0, 16.5]}},
+  {type: 'Feature', properties: {name: 'QUẦN ĐẢO TRƯỜNG SA · KHÁNH HÒA'}, geometry: {type: 'Point', coordinates: [114.0, 9.8]}}
+]};
+function vnAddArchipelago() {
+  if (!S.gl || S.gl.getSource('vn-arch')) return;
+  var sat = !!S.mapSat, font = sat ? null : vnFont();
+  S.gl.addSource('vn-arch', {type: 'geojson', data: VN_ARCH});
+  if (font) S.gl.addLayer({id: 'vn-arch-name', type: 'symbol', source: 'vn-arch', minzoom: 3, layout: {'text-field': ['get', 'name'], 'text-font': font, 'text-size': 12, 'text-allow-overlap': true}, paint: {'text-color': sat ? '#ffffff' : '#b71c1c', 'text-halo-color': sat ? 'rgba(0,0,0,0.85)' : '#fff8e1', 'text-halo-width': 1.5}});
+}
 function vnAddLayers() {
   if (!S.gl || !S.gl.isStyleLoaded()) return;
   vnHideBaseAdmin();
+  vnAddArchipelago();
   const sat = !!S.mapSat, font = sat ? null : vnFont();
   if (!S.gl.getSource('vn-prov')) {
     S.gl.addSource('vn-prov', {type: 'geojson', data: VN_PROV_URL});
