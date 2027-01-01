@@ -2062,7 +2062,7 @@ function tune(d) {
 }
 function adjust(d) {
   if (S.menu === 13) return toggleNoGps();
-  if (S.menu === 9) { S.mapZ = clamp(S.mapZ + d, Math.ceil(mapMinZoom(mapHome().lat)), 24); return show(); }
+  if (S.menu === 9) { S.mapZ = clamp(S.mapZ + d, 0, 24); if (S.gl) S.gl.easeTo({zoom: S.mapZ, duration: 250}); return show(); }
   if (S.menu === 12) { const M = ['auto', 'net', 'near']; S.mode = M[(M.indexOf(S.mode) + (d > 0 ? 1 : 2) + 3) % 3]; LS('bd.mode', S.mode); return applyMode(); }
   if (S.menu === 8) {
     const dg = [Math.floor(S.uDraft / 100) % 10, Math.floor(S.uDraft / 10) % 10, S.uDraft % 10];
@@ -2545,10 +2545,10 @@ function glEnsure() {
   loadScript(GL_JS).then(() => { S.glState = window.maplibregl ? 2 : -1; lcdRender(); })
     .catch(() => { S.glState = -1; lcdRender(); });
 }
-// Gioi han xem ban do trong ban kinh 100 km quanh vi tri cua ban (khong co GPS thi quanh Ha Noi)
-var MAP_RADIUS_M = 100000;
+// Ban do xem duoc ca the gioi, khong gioi han vung. Co GPS thi bat dau tai vi tri cua ban.
 var MAP_HN = {lat: 21.0285, lng: 105.8542};
 var MAP_HCM = {lat: 10.7769, lng: 106.7009};
+var HOME_ZOOM = 16;
 // Khi khong co GPS: ban do o Ha Noi hoac TP.HCM, doi bang muc KHONG GPS trong CAI DAT
 function noGpsCity() { return LS('bd.noGps') === 'HCM' ? 'HCM' : 'HN'; }
 function mapHome() { return S.loc ? {lat: S.loc.lat, lng: S.loc.lng} : (noGpsCity() === 'HCM' ? MAP_HCM : MAP_HN); }
@@ -2556,27 +2556,9 @@ function toggleNoGps() {
   LS('bd.noGps', noGpsCity() === 'HCM' ? 'HN' : 'HCM');
   if (!S.loc && S.gl) {
     const h = mapHome();
-    S.gl.setMinZoom(mapMinZoom(h.lat));
-    S.gl.easeTo({center: [h.lng, h.lat], zoom: Math.max(Math.ceil(mapMinZoom(h.lat)), S.mapZ), duration: 400});
+    S.gl.easeTo({center: [h.lng, h.lat], duration: 400});
   }
   show();
-}
-// Muc phong nho nhat de khung hinh (rong 362px) khong vuot qua ban kinh (MapLibre dung tile 512px)
-function mapMinZoom(lat) {
-  return Math.log2(78271.5 * Math.cos(lat * Math.PI / 180) * (MAP_BOX.w / 2) / MAP_RADIUS_M);
-}
-// Dua tam ban do ve gan vi tri cua ban neu khung hinh vuot ban kinh
-function mapClamp() {
-  if (!S.gl) return;
-  const h = mapHome();
-  const c = S.gl.getCenter();
-  const mpp = 78271.5 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, S.gl.getZoom());
-  const halfDiagM = Math.hypot((MAP_BOX.w / 2) * mpp, (MAP_BOX.h / 2) * mpp);
-  const allowed = MAP_RADIUS_M - halfDiagM;
-  const d = haversine({lat: c.lat, lng: c.lng}, h);
-  if (d <= allowed + 50) return;
-  const f = Math.max(0, allowed) / d;
-  S.gl.easeTo({center: [h.lng + (c.lng - h.lng) * f, h.lat + (c.lat - h.lat) * f], duration: 200});
 }
 function glTune() {
   if (!S.gl || S.mapSat) return;
@@ -2627,20 +2609,19 @@ function glDraw() {
   if (!window.maplibregl) return false;
   if (!S.gl) {
     const home = mapHome();
-    if (!S.loc) S.mapZ = 12;
+    S.mapZ = S.loc ? HOME_ZOOM : 12;
     try {
       S.gl = new maplibregl.Map({
         container: $('lcdGl'), style: S.mapSat ? SAT_STYLE : STREET_STYLE,
-        center: [home.lng, home.lat], zoom: Math.max(Math.ceil(mapMinZoom(home.lat)), S.mapZ),
-        minZoom: mapMinZoom(home.lat), maxZoom: 24, attributionControl: false,
+        center: [home.lng, home.lat], zoom: S.mapZ,
+        minZoom: 0, maxZoom: 24, attributionControl: false,
         dragRotate: false, pitchWithRotate: false, maxPitch: 0
       });
     } catch (e) { S.gl = null; S.glState = -1; return false; }
     S.glSat = S.mapSat;
     S.gl.on('style.load', glTune);
     S.gl.on('style.load', vnAddLayers);
-    S.gl.on('moveend', mapClamp);
-    S.gl.on('zoomend', () => {
+    S.gl.on('zoom', () => {
       if (!S.gl) return;
       S.mapZ = Math.round(S.gl.getZoom());
       const lb = $('lcdLbl'); if (lb) lb.textContent = 'Z' + S.mapZ + ' · ' + tr(S.mapSat ? 'VỆ TINH' : 'BẢN ĐỒ');
@@ -2648,7 +2629,8 @@ function glDraw() {
     if (S.gl.touchZoomRotate && S.gl.touchZoomRotate.disableRotation) S.gl.touchZoomRotate.disableRotation();
   }
   if (S.glSat !== S.mapSat) { S.gl.setStyle(S.mapSat ? SAT_STYLE : STREET_STYLE); S.glSat = S.mapSat; }
-  if (!(S.gl.isMoving && S.gl.isMoving()) && Math.round(S.gl.getZoom()) !== S.mapZ) S.gl.easeTo({zoom: S.mapZ, duration: 250});
+  if (S.loc && S.mapHomeDone !== 'gps') { S.mapHomeDone = 'gps'; S.gl.easeTo({center: [S.loc.lng, S.loc.lat], zoom: HOME_ZOOM, duration: 600}); }
+  S.mapZ = Math.round(S.gl.getZoom());
   glMarkers();
   return true;
 }
@@ -2678,7 +2660,7 @@ function lcdRender() {
   lcd.classList.toggle('map', mode === 'map');
   lcd.classList.toggle('cam', mode === 'cam');
   lcd.classList.toggle('wait', mode === 'cam' && !S.camLive);
-  const glOn = mode === 'map' && S.glState === 2 && glDraw();
+  const glOn = mode === 'map' && S.glState === 2 && glDraw(); if (!glOn) S.mapHomeDone = null;
   lcd.classList.toggle('gl', !!glOn);
   if (glOn && !S.glWasOn && S.gl) S.gl.resize();
   S.glWasOn = !!glOn;
