@@ -1,22 +1,35 @@
 {
- "tao_luc": "2027-01-01 12:13 UTC",
+ "tao_luc": "2027-01-02 00:35 UTC",
  "nguon": {
   "ranh_tinh_xa": {
-   "repo": "thanglequoc/vietnamese-provinces-database (dữ liệu từ sapnhap.bando.com.vn)",
+   "repo": "thanglequoc/vietnamese-provinces-database (sapnhap.bando.com.vn)",
    "commit": "8b78ba5",
-   "giay_phep": "MIT"
+   "giay_phep": "MIT",
+   "kieu_rut_gon": "phu kin (duong chung mot duong)"
+  },
+  "ranh_xa_osm": {
+   "nguon": "OpenStreetMap (admin_level 8), khớp với 3.321 xã/phường sau sáp nhập",
+   "khop": 0,
+   "loi": "",
+   "giay_phep": "ODbL 1.0",
+   "ghi_nguon": "© OpenStreetMap contributors"
+  },
+  "ranh_ap": {
+   "nguon": "OpenStreetMap (admin_level 9-10)",
+   "so": 6762,
+   "giay_phep": "ODbL 1.0",
+   "ghi_nguon": "© OpenStreetMap contributors"
   },
   "ubnd": {
    "nguon": "OSM (Overpass)",
-   "ngay_du_lieu_osm": "2027-01-01T12:12:10Z",
-   "giay_phep_osm": "ODbL 1.0",
-   "ghi_chu": "Trụ sở: Free-GIS-Data (nguyenduy1133), dùng công khai, cần ghi nguồn; OSM: © OpenStreetMap contributors"
+   "ngay_du_lieu_osm": "2027-01-02T00:30:34Z",
+   "ghi_chu": "Trụ sở: Free-GIS-Data (nguyenduy1133), dùng công khai, cần ghi nguồn"
   },
   "ma_loai_buu_chinh": {
    "repo": "HuyChuong/vietnam-administrative-units",
    "commit": "17bc7dd",
    "giay_phep": "CC BY 4.0",
-   "ghi_nguon": "Nguồn: Địa Chỉ Việt (diachiviet.com), dữ liệu mở đơn vị hành chính, CC BY 4.0"
+   "ghi_nguon": "Nguồn: Địa Chỉ Việt (diachiviet.com), CC BY 4.0"
   }
  },
  "so_tinh": 34,
