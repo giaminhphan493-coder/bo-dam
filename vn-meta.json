@@ -1,5 +1,5 @@
 {
- "tao_luc": "2027-01-02 00:35 UTC",
+ "tao_luc": "2027-01-02 04:10 UTC",
  "nguon": {
   "ranh_tinh_xa": {
    "repo": "thanglequoc/vietnamese-provinces-database (sapnhap.bando.com.vn)",
@@ -10,19 +10,19 @@
   "ranh_xa_osm": {
    "nguon": "OpenStreetMap (admin_level 8), khớp với 3.321 xã/phường sau sáp nhập",
    "khop": 0,
-   "loi": "",
+   "loi": "OSM Phú Thọ: HTTP Error 504: Gateway Timeout | OSM Ninh Bình: HTTP Error 504: Gateway Timeout | OSM Thanh Hoá: HTTP Error 504: Gateway Timeout | OSM Nghệ An: HTTP Error 504: Gateway Timeout | OSM Huế: HTTP Error 504: Gateway Timeout | OSM Đắk Lắk: HTTP Error 504: Gateway Timeout | OSM Hồ Chí Minh: HTTP Error 504: Gateway Timeout | OSM Đồng Tháp: HTTP Error 504: Gateway Timeout | OSM Vĩnh Long: HTTP Error 504: Gateway Timeout | OSM Cà Mau: HTTP Error 504: Gateway Timeout",
    "giay_phep": "ODbL 1.0",
    "ghi_nguon": "© OpenStreetMap contributors"
   },
   "ranh_ap": {
    "nguon": "OpenStreetMap (admin_level 9-10)",
-   "so": 6762,
+   "so": 6539,
    "giay_phep": "ODbL 1.0",
    "ghi_nguon": "© OpenStreetMap contributors"
   },
   "ubnd": {
    "nguon": "OSM (Overpass)",
-   "ngay_du_lieu_osm": "2027-01-02T00:30:34Z",
+   "ngay_du_lieu_osm": "2027-01-02T03:38:36Z",
    "ghi_chu": "Trụ sở: Free-GIS-Data (nguyenduy1133), dùng công khai, cần ghi nguồn"
   },
   "ma_loai_buu_chinh": {
